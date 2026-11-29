@@ -172,7 +172,7 @@ State of charge, power, pack voltage, current, capacity (also as a share of the 
 - **Daily battery condition report**: created automatically the first day the app reads the battery from the car, and kept. It shows actual state of health and capacity, estimated distance as an electric vehicle, battery age, estimated full charges and BMU deterioration.
 - **Battery capacity history (DBCAM)**: the app notes that it holds 10 measurements stored by the BMU and that the Ah scale and order are **not confirmed**. If the current capacity is near nominal but the history shows lower values, the app flags a possible BMU reset.
 - **Battery snapshots (BMU)**: saved automatically on connect, every 30 minutes and at the end of a trip, or with **Save now**. They can be exported (Settings → Diagnostics → Performance & diagnostic tools).
-- **Battery age** uses the **Battery manufacturing date (for age)** from Settings → Vehicle. Set the **Nominal capacity (Ah)** there too, using the correct values for the battery.
+- **Battery age** uses the **Battery manufacturing date (for age)** from Settings → Vehicle. **Nominal capacity (Ah)** is the 100 % reference for battery health (battery health = capacity reported by the BMU ÷ nominal capacity). After **Read VIN** the app sets it to 40 Ah or 46 Ah using the same VIN rules as PHEV Watchdog 1.9.1; if the VIN is not recognised, or you typed a value in Settings → Vehicle, that value is kept (default 40 Ah). Check it against your own battery: sources disagree on the usable capacity of the 2016 model (38 Ah or 40 Ah), and this is not verified on a car.
 
 ### 5.4 Alerts
 
