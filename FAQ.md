@@ -28,9 +28,7 @@ https://github.com/cangri-outy/Outy/releases/latest
 
 Where can I find instructions and documentation?
 
-Visit the project Wiki:
-
-https://github.com/cangri-outy/Outy/wiki
+Read the [User Guide](USER_GUIDE.md) in this repository. Other documents are listed at its end.
 
 2. Compatibility and installation
 
@@ -165,7 +163,7 @@ Install the update over the existing installation (same package name and signing
 
 Where can I get help?
 
-Check this FAQ and the Wiki first. If you still need help, report the issue through GitHub and include your vehicle model year, phone model, Android version and relevant logs. Remove your VIN and GPS coordinates from logs before posting, and hide the car's WiFi name and password if they are visible in a screenshot. See SUPPORT.md.
+Check this FAQ and the [User Guide](USER_GUIDE.md) first. If you still need help, report the issue through GitHub and include your vehicle model year, phone model, Android version and relevant logs. Remove your VIN and GPS coordinates from logs before posting, and hide the car's WiFi name and password if they are visible in a screenshot. See SUPPORT.md.
 
 Is support guaranteed?
 

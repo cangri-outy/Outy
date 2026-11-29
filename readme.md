@@ -20,7 +20,7 @@ Always download the latest version from the official OutyDS GitHub Releases page
 6. Follow the Android installation instructions.
 7. Open OutyDS.
 
-For detailed instructions, visit the [Installation Wiki](https://github.com/cangri-outy/Outy/wiki/Installation).
+For detailed instructions, see [USER_GUIDE.md](USER_GUIDE.md#1-install-outyds).
 
 ## 🔄 Updating OutyDS
 
@@ -43,7 +43,7 @@ Android requires user approval to install APK updates. OutyDS cannot silently in
 
 **Important:** Install updates over your existing OutyDS installation. Do not uninstall the previous version.
 
-For more information, see the [Automatic Updates Wiki](https://github.com/cangri-outy/Outy/wiki/Automatic-Updates).
+For more information, see [USER_GUIDE.md](USER_GUIDE.md#2-update-outyds).
 
 ## 🚗 Vehicle compatibility
 

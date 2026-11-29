@@ -13,7 +13,7 @@ OutyDS is maintained by an individual, not a company.
 
 ## Before you ask
 1. Read the [FAQ](FAQ.md).
-2. Check the [Wiki](https://github.com/cangri-outy/Outy/wiki).
+2. Read the [User Guide](USER_GUIDE.md).
 3. Search the existing [GitHub Issues](https://github.com/cangri-outy/Outy/issues).
 
 ## How to report a problem
