@@ -113,5 +113,68 @@ for (const f of docs) {
   rd(f).split("\n").forEach((l, i) => { if (/OutyDS (repository|repo)\b|\bOuty (app|application)\b/i.test(l)) err(f + ":" + (i + 1) + " naming: use 'OutyDS' for the application and 'Outy' for the repository"); });
 }
 
+// 15. Wiki links: the Wiki exists (checked 2026-11-29), but only these pages were seen there. A link to any other
+//     page must be added here on purpose after checking that the page exists. No network access is used.
+const wikiPages = new Set(["wiki", "wiki/Installation", "wiki/Automatic-Updates"]);
+for (const f of docs) {
+  rd(f).split("\n").forEach((l, i) => {
+    for (const m of l.matchAll(/github\.com\/cangri-outy\/Outy\/(wiki(?:\/[^\s)\]]*)?)/g)) {
+      if (!wikiPages.has(m[1].replace(/\/$/, ""))) err(f + ":" + (i + 1) + " links to Wiki page '" + m[1] + "' that is not in the list of known pages (scripts/check-docs.js)");
+    }
+  });
+}
+
+// 16. real-vehicle testing claims: the Remote tab's heating/cooling commands were attempted on a real car and did not
+//     work successfully; no document may say that nothing else was tested, and the main documents must say so.
+for (const f of docs) {
+  if (f === "CHANGELOG.md") continue;
+  if (/nothing else has been tested on a real vehicle/i.test(rd(f))) err(f + " says nothing else was tested on a real vehicle; the Remote tab commands were attempted and did not work");
+}
+for (const f of ["readme.md", "FAQ.md", "SOURCE_STATUS.md"]) {
+  if (!/attempted on[^.]{0,80}did \**not\**\s+work successfully/i.test(rd(f))) err(f + " must state that the Remote tab heating/cooling commands were attempted on a real vehicle and did not work successfully");
+}
+
+// 17. translation claims in the CHANGELOG: the "completed" list must not call native messages translated and
+//     English-only in the same sentence
+for (const l of rd("CHANGELOG.md").split("\n")) {
+  if (/^- Translations completed/.test(l) && /English-only native/i.test(l)) err("CHANGELOG.md: translation entry lists 'English-only native' messages inside the completed list; state them separately as not translated");
+}
+
+// 18. verification dates: no "checked/verified/reviewed YYYY-MM-DD" in the future, and no certificate statement that
+//     names v.1.97 with a date before its publication on 2026-11-28 (Releases page)
+const v197 = new Date("2026-11-28T00:00:00Z");
+for (const f of docs) {
+  rd(f).split("\n").forEach((l, i) => {
+    for (const sent of l.split(/(?<=[.;])\s+/)) {
+      for (const m of sent.matchAll(/(?:checked|verified|reviewed|run)[^.()]{0,40}?(\d{4}-\d\d-\d\d)/gi)) {
+        const d = new Date(m[1] + "T00:00:00Z");
+        if (d > new Date()) err(f + ":" + (i + 1) + " date " + m[1] + " is in the future");
+        if (f !== "CHANGELOG.md" && /v\.1\.97/.test(sent) && /certificate/i.test(sent) && d < v197) err(f + ":" + (i + 1) + " certificate check of v.1.97 dated " + m[1] + ", before its publication on 2026-11-28");
+      }
+    }
+  });
+}
+
+// 19. release-report workflow: the metadata step must not be described as a check "against the tagged source",
+//     and the separate payload comparison step must exist and exclude only the signature directory
+const rr = rd(".github/workflows/release-report.yml");
+if (/Verify release assets against the tagged source/.test(rr)) err("release-report.yml: step name implies source/binary equivalence that the step does not check");
+if (!/Verify release metadata, checksum and tagged repository checks/.test(rr)) err("release-report.yml: metadata step name changed or missing");
+if (!/Rebuild from the tagged source and compare the APK payload/.test(rr) || !/META-INF\//.test(rr)) err("release-report.yml: payload comparison step missing");
+
+// 20. CI artifacts: the artifact name must match what is uploaded (only dist/SHA256SUMS = checksum only, no APK)
+const ci = rd(".github/workflows/ci.yml");
+for (const m of ci.matchAll(/upload-artifact@[^\n]*\n\s*(?:with:\s*\n)?\s*name:\s*(\S+)\s*\n\s*path:\s*([^\n]+)/g)) {
+  const [, name, p] = m, hasApk = /\.apk/i.test(p);
+  if (!hasApk && !/checksum/i.test(name)) err("ci.yml: artifact '" + name + "' uploads only '" + p.trim() + "' but its name does not say so");
+  if (!hasApk && /apk|signed|test-build/i.test(name.replace(/no-apk/i, ""))) err("ci.yml: artifact '" + name + "' suggests an APK but uploads only '" + p.trim() + "'");
+  if (hasApk && !/not-official|throwaway|test-key/i.test(name)) err("ci.yml: artifact '" + name + "' contains an APK signed with a CI key; its name must say it is not official");
+}
+
+// 21. third-party notices: Android platform and WebView must not be grouped under one licence
+for (const l of rd("THIRD_PARTY_NOTICES.md").split("\n")) {
+  if (/^\|\s*Android/.test(l) && (/Apache-2\.0/.test(l) || !/not bundled/i.test(l))) err("THIRD_PARTY_NOTICES.md: Android/WebView row must not assign one licence and must say it is not bundled: " + l.slice(0, 60));
+}
+
 if (errors) { console.log(errors + " problem(s)"); process.exit(1); }
 console.log("docs/text checks passed (version " + ver + ", " + Object.keys(table).length + " translations)");

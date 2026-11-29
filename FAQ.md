@@ -36,9 +36,9 @@ https://github.com/cangri-outy/Outy/wiki
 
 Which Mitsubishi Outlander PHEV models are supported?
 
-OutyDS is aimed at Outlander PHEV model years 2013–2018 (the maintainer's target; not verified on every model year). It has been checked only with logs from one 2016 car and a Bluetooth OBD adapter. The WiFi OBD adapter, the Remote tab and the 1.96 tyre-pressure decoding have not been verified on a real vehicle. Signals for 2021 and newer models are experimental. Compatibility depends on the vehicle generation, model year and electronic systems, and not every function is necessarily available on every model.
+OutyDS is aimed at Outlander PHEV model years 2013–2018 (the maintainer's target; not verified on every model year). Only one 2016 car has been used, and only logs read with a Bluetooth OBD adapter were analysed. The Remote tab's heating/cooling commands were attempted on that car and did not work successfully; they have not been successfully re-tested. The WiFi OBD adapter with a real adapter, the 1.96 tyre-pressure decoding and the other Remote tab functions have not been verified on a real vehicle. Signals for 2021 and newer models are experimental. Compatibility depends on the vehicle generation, model year and electronic systems, and not every function is necessarily available on every model.
 
-Check the Wiki for compatibility information. If you are unsure, provide your vehicle's model year and generation.
+See the "Vehicle compatibility" section of readme.md for what has and has not been verified. If you are unsure, provide your vehicle's model year and generation.
 
 Does OutyDS work on every Android phone?
 
@@ -103,7 +103,7 @@ No, it is an estimate. OutyDS calculates it from engine data (air flow, load) as
 
 Can I operate the vehicle's heating and air conditioning?
 
-Remote climate functions depend on the vehicle generation and the commands supported by its control system. Availability and successful operation may vary.
+Remote climate functions depend on the vehicle generation and the commands supported by its control system. Availability and successful operation may vary. On the maintainer's own 2016 car the heating/cooling commands were attempted and did not work successfully; they have not been successfully re-tested, so do not rely on them.
 
 Why does a remote command sometimes do nothing?
 

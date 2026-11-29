@@ -36,7 +36,10 @@ jobs:
         run: |
           cat dist/SHA256SUMS
           unzip -l dist/OutyDS_*.apk | grep -E 'classes.dex|AndroidManifest.xml|assets/app.js'
+      # Only the checksum file is uploaded, not the APK: the CI APK is signed with a throw-away key and
+      # cannot update an official installation. The checksum names the CI APK, which is not uploaded.
       - uses: actions/upload-artifact@v4
         with:
-          name: ci-test-build-unsigned-by-release-key
+          name: ci-checksum-file-only-no-apk
           path: dist/SHA256SUMS
+          if-no-files-found: error

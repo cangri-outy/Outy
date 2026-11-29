@@ -32,7 +32,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Verify release assets against the tagged source
+      - name: Verify release metadata, checksum and tagged repository checks
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.tag.outputs.tag }}
@@ -44,6 +44,8 @@ jobs:
           gh release download "$tag" --repo "$REPO" --pattern '*.apk' --pattern 'SHA256SUMS' || true
           {
             echo "# Release report for $tag"
+            echo
+            echo "This section checks release metadata, the checksum file, the signing certificate and the repository checks at the tag. It does **not** by itself show that the APK was built from the tagged source; see the payload comparison below."
             echo
             ok=1
             ver=$(sed -n 's/^  versionName: *//p' ../app/apktool.yml | tr -d "'\" ")
@@ -72,7 +74,7 @@ jobs:
                 [ "$vn" = "$ver" ] || { echo "  - APK versionName differs from source version: **NO**"; ok=0; }
                 cert=$("$bt/apksigner" verify --print-certs "$a" 2>&1 | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
                 echo "  - signing certificate SHA-256: \`$cert\`"
-                [ "$cert" = "$EXPECTED_CERT" ] && echo "  - matches the certificate of earlier releases: yes" || { echo "  - matches the certificate of earlier releases: **NO**"; ok=0; }
+                [ "$cert" = "$EXPECTED_CERT" ] && echo "  - signing certificate equals the fingerprint pinned in this workflow: yes" || { echo "  - signing certificate equals the fingerprint pinned in this workflow: **NO**"; ok=0; }
                 "$bt/zipalign" -c -P 16 4 "$a" >/dev/null 2>&1 || "$bt/zipalign" -c 4 "$a" >/dev/null 2>&1 && echo "  - zip alignment: ok" || { echo "  - zip alignment: **NO**"; ok=0; }
               else
                 echo "- Android build-tools not found on runner: APK identity not checked"; ok=0
@@ -81,10 +83,63 @@ jobs:
             echo "- Source checks:"
             (cd .. && bash scripts/check-repo.sh >/tmp/check.txt 2>&1) && echo "  - repository checks and unit tests: passed" || { echo "  - repository checks and unit tests: **FAILED**"; ok=0; }
             echo
-            [ "$ok" = 1 ] && echo "**Result: OK**" || echo "**Result: problems found**"
+            [ "$ok" = 1 ] && echo "**Metadata, checksum and repository checks: OK**" || echo "**Metadata, checksum and repository checks: problems found**"
             echo "$ok" > /tmp/ok
           } | tee "$GITHUB_STEP_SUMMARY" report.md
           [ "$(cat /tmp/ok)" = 1 ]
+      - uses: actions/setup-java@v4
+        if: always()
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Rebuild from the tagged source and compare the APK payload with the published APK
+        if: always()
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -u
+          mkdir -p rel && cd rel
+          url=$(grep -o 'https://github\.com/iBotPeaches/Apktool/releases/download/[^" ]*\.jar' ../build.sh | head -1)
+          sha=$(sed -n 's/^APKTOOL_SHA256=//p' ../build.sh | head -1)
+          ok=1
+          {
+            echo
+            echo "## Payload comparison: tagged source vs published APK"
+            echo
+            apks=$(ls *.apk 2>/dev/null || true)
+            if [ -z "$url" ] || [ -z "$sha" ] || [ -z "$apks" ] || [ "$(echo "$apks" | wc -l)" != 1 ]; then
+              echo "- Cannot compare: need exactly one published APK and a pinned Apktool URL and SHA-256 in build.sh at this tag: **NO**"
+              ok=0
+            else
+              curl -sSL -o apktool-cmp.jar "$url"
+              if ! echo "$sha  apktool-cmp.jar" | sha256sum -c - >/dev/null 2>&1; then
+                echo "- Apktool download does not match the SHA-256 pinned in build.sh: **NO**"; ok=0
+              elif ! java -jar apktool-cmp.jar b -f -o rebuilt.apk ../app >/tmp/apktool.txt 2>&1; then
+                echo "- Apktool could not build the tagged source: **NO**"; tail -5 /tmp/apktool.txt; ok=0
+              else
+                python3 - "$apks" <<'PY' || ok=0
+          import hashlib, sys, zipfile
+          def entries(path):
+              z = zipfile.ZipFile(path)
+              return {i.filename: hashlib.sha256(z.read(i)).hexdigest() for i in z.infolist() if not i.filename.startswith("META-INF/")}
+          built, pub = entries("rebuilt.apk"), entries(sys.argv[1])
+          only_built = sorted(set(built) - set(pub)); only_pub = sorted(set(pub) - set(built))
+          changed = sorted(k for k in built if k in pub and built[k] != pub[k])
+          print("- Compared: %d entries in the rebuilt APK, %d in the published APK (entries under `META-INF/` are excluded)" % (len(built), len(pub)))
+          for label, names in (("only in the rebuilt APK", only_built), ("only in the published APK", only_pub), ("different content", changed)):
+              print("- %s: %s" % (label, ", ".join("`%s`" % n for n in names) if names else "none"))
+          good = not (only_built or only_pub or changed)
+          print("- Result: " + ("every compared entry has identical content" if good else "**DIFFERENCES FOUND**"))
+          sys.exit(0 if good else 1)
+          PY
+              fi
+            fi
+            echo
+            echo "Scope: the content of every ZIP entry except \`META-INF/\` (signature files) is compared with an APK that the Apktool version pinned in \`build.sh\` builds from the files at this tag. ZIP metadata (timestamps, compression, alignment) and the signature are not compared. A match shows that the published APK's payload equals what that Apktool build produces from the tagged files in this run; it says nothing about GPL compliance, and the published APK is not changed by this check."
+            [ "$ok" = 1 ] || echo "**Payload comparison: failed or not possible**"
+            echo "$ok" > /tmp/ok-cmp
+          } | tee -a "$GITHUB_STEP_SUMMARY" report.md
+          [ "$(cat /tmp/ok-cmp)" = 1 ]
       - uses: actions/upload-artifact@v4
         if: always()
         with:
