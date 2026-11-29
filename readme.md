@@ -48,8 +48,13 @@ For more information, see the [Automatic Updates Wiki](https://github.com/cangri
 ## 🚗 Vehicle compatibility
 
 - OutyDS is intended for the Mitsubishi Outlander PHEV. The model years it is aimed at are **2013–2018** (the maintainer's target, also shown on the About screen). This range has **not** been verified on every model year.
-- **What has been checked on a real vehicle:** logs from **one 2016 Outlander PHEV**, read with a Bluetooth OBD adapter, were used to analyse battery, tyre-pressure and connection behaviour. Nothing else has been tested on a real vehicle by the maintainer.
-- **Not verified on a real vehicle:** WiFi OBD adapter connection, the Remote tab (climate, lights, charge timer, scheduled pre-heating), the 1.96 tyre-pressure decoding, the 1.96 trip and charge statistics, the 1.97 tyre position by sensor ID, the 1.97 batched adapter set-up and the native (smali) changes of 1.97. An earlier report said interactive heating/cooling commands in the Remote tab did not work; that has not been resolved or re-tested.
+- **Tested or attempted on a real vehicle (one 2016 Outlander PHEV):**
+  - Logs read with a Bluetooth OBD adapter were used to analyse battery, tyre-pressure and connection behaviour. This is analysis of logs, not a test that each function works.
+  - The Remote tab's heating/cooling commands were attempted on the car and did **not** work successfully. They have **not** been successfully re-tested, and no Remote function is documented as verified on a real vehicle.
+- **Successfully verified to work on a real vehicle:** none is documented for the changes made since 1.95.
+- **Tested only with logs, a browser mock or a simulated adapter (not on a real vehicle or adapter):** the 1.96 tyre-pressure decoding (simulation based on a car log), the 1.96 trip and charge statistics (browser mock), the 1.97 tyre position by sensor ID (mock frames), and the 1.97 batched adapter set-up (simulated adapter). The native (smali) changes of 1.97 were only assembled, not run on Android.
+- **Not tested:** WiFi OBD adapter connection with a real adapter, the other Remote tab functions (lights, charge timer, scheduled pre-heating) and other model years.
+- No claim is made that the Remote tab's climate functions work or have been fixed.
 - **Experimental:** signals for 2021 and newer models (Settings, off by default).
 - No claim is made that every function works on every model or phone.
 
