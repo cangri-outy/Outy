@@ -136,12 +136,18 @@ Some data may not be supported by every vehicle generation. Check the connection
 
 The app installs but crashes.
 
-Please report:
+If OutyDS crashes when it opens, clear its cache and data: in Android, open Settings → Apps → OutyDS → **Storage** (or **Storage & cache**), tap **Clear cache**, then **Clear storage** (**Clear data** on some Android versions). Menu names vary by device. Clearing data deletes OutyDS's local data (trips, charges and settings).
+
+If it still crashes, please report:
 
 - Your phone model
 - Android version
 - OutyDS version
 - What you were doing when the crash occurred
+
+Something looks wrong after updating.
+
+Clear the app's cache and data, as described above for a crash when the app opens. Clearing data deletes OutyDS's local data (trips, charges and settings).
 
 How do I report a bug or request a feature?
 

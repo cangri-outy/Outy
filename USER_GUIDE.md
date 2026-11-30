@@ -86,6 +86,7 @@ OutyDS has its own update checker, which talks directly to GitHub. No separate u
 | Download does not start or fails | The release has an APK and a `SHA256SUMS` asset. There is enough free storage. |
 | Update is refused after the download | The APK did not match `SHA256SUMS`, or its package name, version code or signing certificate check failed. |
 | Android refuses to install | The APK is signed with the same certificate as the installed version and has a higher version code. Allow installs from OutyDS if Android asks. Do not uninstall the app as a workaround. |
+| The app crashes when it opens, or something looks wrong after an update | Clear the app's cache and data: in Android, open Settings → Apps → OutyDS → **Storage** (or **Storage & cache**), tap **Clear cache**, then **Clear storage** (**Clear data** on some Android versions). Menu names vary by device. Clearing data deletes OutyDS's local data (trips, charges and settings). |
 
 All releases and their notes are on the [Releases page](https://github.com/cangri-outy/Outy/releases). How a release is prepared and published is described in [BUILDING.md](BUILDING.md).
 
