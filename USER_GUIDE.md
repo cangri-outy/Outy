@@ -139,6 +139,26 @@ An invalid address or port is rejected with a message.
 - Switch the ignition on (READY), restart the adapter and try again.
 - **Settings → Diagnostics → OBD connection** shows the state, how long the connection has been up, the last message from the adapter, the last data from the car, the number of disconnects and reconnects, and the last error event.
 
+### 3.5 If the WiFi adapter does not connect
+
+1. Switch the ignition on (READY) and check that the adapter has power.
+2. Check that the phone or car unit is connected to the adapter's WiFi network. OutyDS does not join the network itself (see section 3.2).
+3. Many ELM327 WiFi adapters accept only one connection at a time. Close other apps and disconnect other devices that may be connected to the adapter.
+4. Test the adapter with another OBD app on the same device, using the same address and port. If that app cannot connect either, the cause is the adapter or the device's WiFi, not OutyDS.
+5. Unplug the adapter for about 10 seconds, plug it in again, reconnect the device to the adapter's network and try again.
+6. If the adapter's manual gives a different address or port, enter it in **IP address:port** (default `192.168.0.10:35000`).
+7. Tap **Connect** once, wait 20–30 seconds, then check the log:
+   - **Settings → Diagnostics → OBD connection** shows the state and the last error event.
+   - **Settings → Advanced → OBD console** keeps the log. **Copy** copies all of it and **Export** saves it as a file; attach it when you report the problem.
+
+What the log shows:
+
+| Log | Meaning |
+|---|---|
+| `bt connecting: WiFi`, then `bt disconnected` followed by a message | The connection to the adapter failed. The message gives the reason. |
+| `bt connected: WiFi`, but no replies to the `AT` commands | The adapter was reached but does not answer. |
+| `AT` commands are answered, but there is no data from the car | The adapter works and the car does not answer. See the status messages in section 3.3. |
+
 ## 4. The main screens
 
 The bottom tabs are **Dash**, **Battery**, **Engine**, **Remote** and **Settings**.
