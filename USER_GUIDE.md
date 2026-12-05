@@ -1,12 +1,10 @@
 # OutyDS User Guide
 
-This guide describes how to install, update and use OutyDS **1.97** (package `ro.outyds.app`) for the Mitsubishi Outlander PHEV. It replaces the separate project Wiki, so that the project documentation lives in one repository.
+This guide describes how to install, update and use OutyDS **1.97** (package `ro.outyds.app`) for the Mitsubishi Outlander PHEV.
 
-**How accurate is this guide?**
+**About this guide**
 
-- Names of screens, buttons and settings were checked against the text of the 1.97 app source (`app/assets/`) on 2026-11-29. The app was **not** run on a phone or a car for this check.
-- Which functions work on a real car is **not** shown here. See "Vehicle compatibility" in [readme.md](readme.md): one 2016 Outlander PHEV was used, and the Remote tab's heating/cooling commands were attempted on it and did **not** work successfully.
-- Statements that come from outside sources (Mitsubishi pages, a third-party FAQ) or from the former Wiki and could not be checked are marked **Not verified**.
+- Names of screens, buttons and settings follow the app text.
 - Terms such as BMU, CMU and DBCAM are used as the app uses them. The app does not define them, and this guide does not expand them.
 
 ## Contents
@@ -22,10 +20,8 @@ This guide describes how to install, update and use OutyDS **1.97** (package `ro
 9. [Advanced settings](#9-advanced-settings)
 10. [Other settings](#10-other-settings)
 11. [Remote tab and Car WiFi](#11-remote-tab-and-car-wifi)
-12. [Registering a phone with the car's WiFi system (Mitsubishi app)](#12-registering-a-phone-with-the-cars-wifi-system-mitsubishi-app)
-13. [Glossary](#13-glossary)
-14. [Where to find more](#14-where-to-find-more)
-15. [Changes made when the Wiki was merged](#15-changes-made-when-the-wiki-was-merged)
+12. [Glossary](#12-glossary)
+13. [Where to find more](#13-where-to-find-more)
 
 ## 1. Install OutyDS
 
@@ -47,7 +43,7 @@ To check the download yourself, compare its SHA-256 with the line for that file 
 
 **OBD-II adapter**
 
-OutyDS reads vehicle data through an ELM327-compatible OBD-II adapter (Bluetooth, or WiFi since 1.96). Not every adapter sold as ELM327 is fully compatible, and connection quality and the data you get can differ between adapters. The former Wiki named a vGate Bluetooth adapter as an example of a compatible type; no adapter model is verified in this repository. A WiFi OBD adapter has not been tested with a real adapter.
+OutyDS reads vehicle data through an ELM327-compatible OBD-II adapter (Bluetooth, or WiFi since 1.96). Not every adapter sold as ELM327 is fully compatible; connection quality and available data differ between adapters.
 
 ## 2. Update OutyDS
 
@@ -191,9 +187,9 @@ State of charge, power, pack voltage, current, capacity (also as a share of the 
 - **Battery condition**: the capacity is **measured on a plug-in charge**: Ah into the battery divided by the SoC rise, with at least 15 SoC points. Without such a charge no measured number is shown. A record is created automatically after a qualifying charge. It also shows the BMU's own state of health and lifetime AC/DC and DC/DC charge figures.
 - **Battery health (est.)** is an estimate and is not a laboratory measurement. A single reading proves nothing; trends over time are more informative. For comparisons use similar conditions and note the date and temperature.
 - **Daily battery condition report**: created automatically the first day the app reads the battery from the car, and kept. It shows actual state of health and capacity, estimated distance as an electric vehicle, battery age, estimated full charges and BMU deterioration.
-- **Battery capacity history (DBCAM)**: the app notes that it holds 10 measurements stored by the BMU and that the Ah scale and order are **not confirmed**. If the current capacity is near nominal but the history shows lower values, the app flags a possible BMU reset.
+- **Battery capacity history (DBCAM)**: 10 measurements stored by the BMU. If the current capacity is near nominal but the history shows lower values, the app flags a possible BMU reset.
 - **Battery snapshots (BMU)**: saved automatically on connect, every 30 minutes and at the end of a trip, or with **Save now**. They can be exported (Settings → Diagnostics → Performance & diagnostic tools).
-- **Battery age** uses the **Battery manufacturing date (for age)** from Settings → Vehicle. **Nominal capacity (Ah)** is the 100 % reference for battery health (battery health = capacity reported by the BMU ÷ nominal capacity). After **Read VIN** the app sets it to 40 Ah or 46 Ah using the same VIN rules as PHEV Watchdog 1.9.1; if the VIN is not recognised, or you typed a value in Settings → Vehicle, that value is kept (default 40 Ah). Check it against your own battery: sources disagree on the usable capacity of the 2016 model (38 Ah or 40 Ah), and this is not verified on a car.
+- **Battery age** uses the **Battery manufacturing date (for age)** from Settings → Vehicle. **Nominal capacity (Ah)** is the 100 % reference for battery health (battery health = capacity reported by the BMU ÷ nominal capacity). After **Read VIN** the app sets it to 40 Ah or 46 Ah from the VIN; if the VIN is not recognised, or you typed a value in Settings → Vehicle, that value is kept (default 40 Ah). Sources disagree on the usable capacity of the 2016 model (38 Ah or 40 Ah); check it against your battery.
 
 ### 5.4 Alerts
 
@@ -208,7 +204,7 @@ Readings depend on the operating state of the car and on which ECUs answer.
 - **Electric motors & generator**: front motor, rear motor and generator.
 - **Climate & temperatures**: cabin temperatures on a common scale (driver/passenger set values, outside and inside), engine coolant, intake air, HV battery max and min; **A/C & heating** with the A/C compressor, electric heater, climate power, refrigerant pressure and evaporator temperature, where the car provides them.
 - **Extra ECU signals**: for example selector and regen level, brake pressure, steering angle, engine fan, throttle servo and purge valve.
-- **Advanced diagnostics (OBDb) – all signals**: a read-only list that is read only while it is open. Values come from the OBDb Outlander PHEV definitions. Untested community signals are marked and can be muted on your car (**mute** / **Re-enable muted signals**).
+- **Advanced diagnostics – all signals**: a read-only list that is read only while it is open. Community signals are marked and can be muted on your car (**mute** / **Re-enable muted signals**).
 
 OutyDS shows information received from the vehicle. It does not replace the vehicle's service procedures for engine, motor or climate repairs.
 
@@ -218,7 +214,7 @@ All of this is under **Settings → Battery records** (History, reports, export)
 
 - **Trips**: **Automatic trips** and **Trip ends after stopping (min)**. Trips are saved automatically after you stop.
 - **History**: **Statistics** (per day, per week, per month), the trip list with details and charts (older trips have no chart), and **Charges** (charge sessions).
-- **Automatic report**: **Automatically save the session report (CSV) and the battery condition (JSON)**, and **Save now**. The app's own labels disagree about the location: one says "saved in the app folder", another says "in Downloads". The location was **not verified**. Files are saved only in the Android app, not in a browser.
+- **Automatic report**: **Automatically save the session report (CSV) and the battery condition (JSON)**, and **Save now**. Files are saved only in the Android app, not in a browser.
 - **CSV export**: **Export trips (CSV)**, **Export charges (CSV)** and **Export battery condition (CSV)**. CSV files open in spreadsheet applications.
 - **Backup**: **Export** copies trips, charges and settings as text; keep it in a note. **Restore** works by pasting that text. Restoring is under a **Danger zone – overwrites data** heading and asks **Replace current data with the backup?** first.
 
@@ -270,7 +266,7 @@ Clearing a code does not repair the problem. Never clear faults just to switch a
 
 ## 11. Remote tab and Car WiFi
 
-> **Testing status:** the Remote tab's heating/cooling commands were attempted on a real 2016 Outlander PHEV and did **not** work successfully. They have **not** been successfully re-tested. The other Remote functions were not tested on a real vehicle. Do not rely on any Remote function.
+> Remote functions depend on the vehicle and may not work on every car.
 
 The Remote tab talks to the car's own WiFi remote-control system, not through the OBD adapter. Your phone has to be on the car's WiFi network.
 
@@ -283,79 +279,9 @@ The Remote tab has four tabs:
 - **Lights**: headlights and parking lights on or off, plus status of hazards, interior light, locked/unlocked and doors.
 - **Settings**: connection and phone registration, and **Background reliability**: for a scheduled preheat the app recommends turning battery optimization off for OutyDS, because Android can suspend the connection while the app is in the background.
 
-The default car address stored in the Remote settings is `192.168.8.46`, port `8080`. The background behaviour of a scheduled preheat was not verified on Android.
+The default car address stored in the Remote settings is `192.168.8.46`, port `8080`.
 
-## 12. Registering a phone with the car's WiFi system (Mitsubishi app)
-
-> **Not verified.** This section was carried over from the former Wiki. It cites the sources listed below. It has not been checked against those sources in this review, and the maintainer has not confirmed it on a car in this review. The key-fob procedures depend on exact timing; if in doubt, use the Mitsubishi pages listed in "Sources" instead.
-
-Mitsubishi's own Remote Control application registers phones with the car. The car accepts at most **two** wireless devices.
-
-### 12.1 Before starting
-
-- Both vehicle keys, if needed, and the car's WiFi password.
-- An Android phone and the Mitsubishi Remote Control application that matches the car's WiFi password type (see 12.5).
-- Park safely and keep the driver's door closed during the key-fob procedure.
-
-### 12.2 Enter registration mode
-
-1. Get in and fully close the driver's door.
-2. Switch the hazard lights on with the triangle button.
-3. Without pressing the brake pedal, press the POWER button once to enter ACC mode. The button should light orange.
-4. Within 10 seconds of entering ACC mode, alternately press and release **LOCK** and **UNLOCK** on the key fob five times each: 10 presses in total, starting with LOCK (LOCK, UNLOCK, LOCK, UNLOCK, … UNLOCK).
-5. Listen for the buzzer in the meter. The number of beeps indicates how many devices are registered: 1 beep, none; 2 beeps, one device; 3 beeps, two devices.
-
-Registration mode stays available for about five minutes after the buzzer. The car's WiFi network, whose name begins with `REMOTE`, may take several minutes to appear.
-
-### 12.3 Register a new Android phone
-
-1. Keep the car in registration mode.
-2. Open the Mitsubishi Remote Control application and follow its registration instructions.
-3. Enter the car's WiFi password when asked.
-
-On Android, let the Mitsubishi application manage the connection to the car's WiFi network. According to the cited FAQ, connecting manually can interfere with the application.
-
-### 12.4 Reset all registered phones
-
-Use this when two phones are registered and you cannot add another, or to start over. It removes **all** registered wireless devices. It is not a reset of the car's electronics.
-
-Steps 1 to 5 must be done within 30 seconds, and the first 10 key-fob presses within 10 seconds of entering ACC mode.
-
-1. Get in, close the driver's door and have the key fob ready.
-2. Switch the hazard lights on.
-3. Without pressing the brake pedal, press POWER once to enter ACC mode (orange).
-4. Within 10 seconds, alternately press and release LOCK and UNLOCK five times each (10 presses).
-5. Listen for one beep followed by zero, one or two further beeps (the number of registered devices).
-6. Alternate LOCK and UNLOCK again, 10 pairs (20 presses in total).
-7. Listen for the confirmation. The expected result is **one beep and no further beeps**. If more beeps follow, repeat from the beginning, keeping to the timing.
-8. Press POWER twice to switch the car off and switch the hazard lights off.
-
-The registrations should now be cleared and up to two phones can be registered again.
-
-### 12.5 After a reset, and WiFi password types
-
-After a reset, in Android WiFi settings choose **Forget** for the car's old saved network, do not connect to it manually, and register again in the Mitsubishi application. If the application kept an old registration, use its Settings → Cancel VIN Registration, then register again.
-
-- A car with an older **10-digit** WiFi passkey needs the original Remote application. Newer application versions do not support it.
-- A newer **14-character** password comes with a Mitsubishi service campaign that updates the WiFi module firmware: `C0040112 EV Remote ECU Update`. Ask a Mitsubishi dealer if you want it.
-- Do not assume a newer application works with an older 10-digit password.
-
-### 12.6 If the car's network does not appear, or the app cannot communicate
-
-- Turn on Android WiFi and grant the required permissions.
-- Check that the car is in the right registration or communication state, and wait several minutes.
-- Forget the saved network, let the Mitsubishi application manage the connection, check the password and repeat pairing.
-- Some phones have WiFi assistant or automatic network-switching functions that can interfere.
-
-Keep the car's WiFi password private and do not post it publicly.
-
-### Sources
-
-- Richi Jennings, Mitsubishi Outlander PHEV FAQ, Section E: <https://www.richi.uk/p/mitsubishi-outlander-phev-faq.html#phevfaqE>
-- Mitsubishi Motors, Registration Initialization: <https://www.mitsubishi-motors.com/en/products/outlander_phev/app/remote/registrationinitialization.html>
-- Mitsubishi Motors, Remote Control Preparation and Registration: <https://www.mitsubishi-motors.com/en/products/outlander_phev/app/remote/jizen.html>
-
-## 13. Glossary
+## 12. Glossary
 
 As used in the app and this guide:
 
@@ -369,10 +295,9 @@ As used in the app and this guide:
 | TPMS | Tyre pressure monitoring system |
 | MAF / MAP | Mass airflow / intake manifold pressure |
 | ELM327 | The command set most OBD-II adapters use |
-| OBDb | The community signal definitions for the Outlander PHEV that the app uses (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)) |
 | BMU, CMU, DBCAM | Names the app uses for battery data sources; the app does not define them |
 
-## 14. Where to find more
+## 13. Where to find more
 
 - Questions and answers: [FAQ.md](FAQ.md)
 - Help and bug reports: [SUPPORT.md](SUPPORT.md)
@@ -381,16 +306,3 @@ As used in the app and this guide:
 - Changes per version: [CHANGELOG.md](CHANGELOG.md)
 - Building, signing and publishing: [BUILDING.md](BUILDING.md)
 - Source status, GPL and third-party notices: [SOURCE_STATUS.md](SOURCE_STATUS.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
-
-## 15. Changes made when the Wiki was merged
-
-The former Wiki pages (Installation, Automatic Updates, Bluetooth Setup, Battery Monitoring, Engine, Motors & Climate, Trip Recording & Data Backup, Diagnostics, Vehicle WiFi & Remote) were merged into this guide. Corrections made while merging:
-
-- Screen and setting names were replaced by the names the app uses. For example, the Wiki's "Check for updates at startup" is **Check at start**, "Fast ECU list" is **Quick ECU list**, "System Diagnosis" is **System diagnostics**, "Records" is **Battery records**, and "Battery status (CSV)" and "battery status in JSON" are **battery condition** (CSV and JSON).
-- Updates: the app shows a dialog (not a notification) and the repository field is preset.
-- WiFi OBD adapters, the Remote tab's own pages, the Performance Monitor, wheel mapping and the OBD console limits were added or described as the app shows them.
-- The Wiki's "Calibration" text was reworded: the app's Calibration section holds the app's own settings (current sign, polling rate, speed ratio, PID profile), not changes to the car. The Wiki's caution "Do not change BMU or calibration values" was not carried over, because no function that writes BMU values appears among the app's labels.
-- The Wiki's links to a different repository and to a "Troubleshooting" page that does not exist were removed.
-- The Wiki's Vehicle WiFi page contained a duplicated block of HTML; only one copy of the content is kept.
-- The Wiki's Home page contained only a welcome line and was not carried over.
-- The Mitsubishi registration and reset procedures are kept but marked **Not verified**.

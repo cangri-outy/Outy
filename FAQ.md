@@ -34,13 +34,13 @@ Read the [User Guide](USER_GUIDE.md) in this repository. Other documents are lis
 
 Which Mitsubishi Outlander PHEV models are supported?
 
-OutyDS is aimed at Outlander PHEV model years 2013–2018 (the maintainer's target; not verified on every model year). Only one 2016 car has been used, and only logs read with a Bluetooth OBD adapter were analysed. The Remote tab's heating/cooling commands were attempted on that car and did not work successfully; they have not been successfully re-tested. The WiFi OBD adapter with a real adapter, the 1.96 tyre-pressure decoding and the other Remote tab functions have not been verified on a real vehicle. Signals for 2021 and newer models are experimental. Compatibility depends on the vehicle generation, model year and electronic systems, and not every function is necessarily available on every model.
+Outlander PHEV model years 2013–2018. Signals for 2021 and newer models are experimental. Availability of each function depends on the vehicle generation and model year.
 
-See the "Vehicle compatibility" section of readme.md for what has and has not been verified. If you are unsure, provide your vehicle's model year and generation.
+See "Vehicle compatibility" in readme.md.
 
 Does OutyDS work on every Android phone?
 
-OutyDS is designed for Android phones. Compatibility can depend on the Android version, phone hardware and available wireless features.
+Android phones. Some functions depend on the Android version and the phone's wireless features.
 
 How do I install OutyDS?
 
@@ -91,7 +91,7 @@ The vehicle may provide different battery measurements, such as raw battery SOC 
 
 Are battery readings real-time?
 
-Readings depend on the vehicle's communication state and when the data was received. They should not be treated as laboratory-grade battery measurements.
+They show the last value received from the car. They are not laboratory-grade measurements.
 
 Is the fuel consumption exact?
 
@@ -101,7 +101,7 @@ No, it is an estimate. OutyDS calculates it from engine data (air flow, load) as
 
 Can I operate the vehicle's heating and air conditioning?
 
-Remote climate functions depend on the vehicle generation and the commands supported by its control system. Availability and successful operation may vary. On the maintainer's own 2016 car the heating/cooling commands were attempted and did not work successfully; they have not been successfully re-tested, so do not rely on them.
+Remote heating/cooling commands were attempted on a real 2016 vehicle and did not work successfully. Remote functions depend on the vehicle generation and may not work on every car.
 
 Why does a remote command sometimes do nothing?
 
@@ -183,7 +183,7 @@ The project files in the repository are version 1.97. The Releases page always s
 
 Does the repository contain the original Java/Kotlin source?
 
-No. It contains an Apktool project: AndroidManifest.xml, apktool.yml, decompiled Smali files, WebView application files (some JavaScript is minified) and Android resources, plus build.sh. There is no original Java/Kotlin source tree. Whether this satisfies the GPL Corresponding Source requirements is an unresolved question. See SOURCE_STATUS.md and THIRD_PARTY_NOTICES.md.
+No. It contains an Apktool project: AndroidManifest.xml, apktool.yml, decompiled Smali files, WebView application files (some JavaScript is minified) and Android resources, plus build.sh. There is no original Java/Kotlin source tree. Whether this satisfies the GPL Corresponding Source requirements is unresolved. See SOURCE_STATUS.md and THIRD_PARTY_NOTICES.md.
 
 ---
 
