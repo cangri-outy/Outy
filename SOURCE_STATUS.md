@@ -10,4 +10,10 @@
 
 - **WiFi / Remote part:** derived from phev2mqtt by buxtronix (GPL-3.0). The original upstream source is at https://github.com/buxtronix/phev2mqtt. See `THIRD_PARTY_NOTICES.md` for which files are derived from it.
 
+## Remote tab
+Remote heating/cooling commands were attempted on a real 2016 vehicle and did not work successfully.
+
+## Tags
+Tag status (checked 2026-11-28): `v.1.95` contains only the readme files, so `OutyDS_1.95.apk` has no matching source. `v.1.96` and `v.1.97` contain the Apktool project of their APKs.
+
 Project version: **1.97** (`app/apktool.yml`). The current release is the one shown on the [Releases page](https://github.com/cangri-outy/Outy/releases).
