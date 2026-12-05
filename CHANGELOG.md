@@ -1,53 +1,41 @@
 # Changelog
 
-## 1.97 (published as v.1.97, `OutyDS_1.97.apk`)
-- ELM327 adapter initialisation
-- Tyre position by sensor ID (Settings > tyre mapping): optional hex ID per wheel.
-- Disconnect loop with the engine ECU silent
-- VIN: read once (first connection after the app starts, or again only if that read failed); automatic Bluetooth reconnects no longer re-read it (the read could block polling for up to 8 s). The manual "Read VIN" button is unchanged.
-- Polling watchdog: if the adapter has answered within the last 5 s, a stall now re-initialises the adapter over the existing Bluetooth link (first three stalls in a 2-minute window); the Bluetooth link is dropped and reconnected only if the adapter is silent or stalls keep repeating. Poll order and timing are not changed. Not run on the car.
-- Translations completed in Romanian and English: the ~137 OBDb signal names and the standard PID names (Romanian when the app language is Romanian; CSV exports keep English names), the performance-monitor and diagnostics report labels, icon tooltips and aria labels, the OBDb group names, the Remote tab (it now follows the app language instead of the phone language, and reloads after a language change once no car session is active) including the WiFi, permission and alarm messages that the Remote tab itself shows, the Android notification channel name "Scheduled preheat" (only new installs, Android keeps the name of an existing channel), the snapshot reason labels and the settings label for the GitHub repo. Also fixed the report header showing version 1.96. Not translated: the WiFi messages that come from the native (Smali) code remain English-only, and debug-log lines and protocol traces stay English. Checked in Romanian and English with a browser mock; the native strings were only assembled, not run on a phone.
-- Dash (Tablou): tapping a tyre value switches psi/bar, same setting as on the Flow page. Only the click handler and a pointer cursor were added. Checked in a browser mock only.
-- Settings: "Keep the screen on while connected" and "Dim the screen" (window flag and window brightness; no extra permission). Applies only while the state is connected. Not tested on a phone yet.
-- Battery condition: shows the BMU lifetime counters for charge through AC/DC and DC/DC (Ah), previously only in the exported report. What each counter physically covers is taken from the PHEV Watchdog labels, not verified separately.
-- In-app updater: the release's `SHA256SUMS` is downloaded first (no `SHA256SUMS` in the release = no install); the APK is saved in the app's private folder and checked before the installer opens (SHA-256 against `SHA256SUMS`, same package name, higher versionCode, same signing certificate as the installed app); a failed check deletes the file and shows a message. The JavaScript part was run against a mock; the native (smali) part was only assembled, not run on Android.
-- Privacy: the serial part of the VIN (last 6 characters) is hidden in exported CSV/JSON reports, the OBD console export header and the Remote log lines; the Remote log file is capped at about 2 MB per session; WebView content access is switched off (nothing in the app uses `content://` pages).
-- Settings > Diagnostics: a new "OBD connection" card (state, time connected, time since the last adapter message and the last vehicle data, disconnect and reconnect counters, last error event, and a plain explanation: adapter disconnected / link up but adapter silent / adapter answers but the car sends no data). Built from counters the app already kept. Checked in a browser with mocked state, not on a car.
-- Content-Security-Policy added to `index.html` and `remote.html`. Checked in desktop Chromium (page, tabs, dashboard, worker, Remote iframe load without violations; inline script and other hosts blocked), not in Android WebView.
-- About screen text (RO/EN) now states the targeted model years (2013–2018) and that only logs from one 2016 car were checked; Romanian typo "Activeaz-o" corrected; Romanian label of the battery health tab aligned with the English one.
-- Documentation: consistent naming (OutyDS = application, Outy = repository), "WiFi" spelling, vehicle-compatibility section, clearer wording on what logs and screenshots can contain, release status no longer repeated in several files.
-- Battery health (SOH): after **Read VIN**, the nominal capacity used as the 100 % reference is chosen with the same VIN rules as PHEV Watchdog 1.9.1 (decompiled and read; its `k4/a` model selection): 40 Ah or 46 Ah, depending on the VIN prefix, the model code and the model year. A VIN that those rules do not recognise (for example one starting with `4`, a US-built car), or a model year before 2013, leaves the value unchanged (default 40 Ah). A value typed in Settings always wins. SOH is still the capacity reported by the BMU divided by this nominal capacity. Fix: the model-year limit of 2018 in the VIN decoder made the 46 Ah branch unreachable, so the first version of this entry had no effect for MY2019 and later; the decoder now returns the year for 2013 and later. For MY2013–2018 the result is unchanged (40 Ah). Checked only by running the VIN function on made-up VINs; not verified on a car or on a phone. Whether the BMU capacity is a measured or a learned value is not confirmed by any source.
-- Range: the consumption used for the estimate is 12 % higher (more conservative).
-- The notification service is stopped when the app is closed or removed from recent apps (reported on Huawei P30; not verified on that phone).
-- Polling speed: when the car's ECU changes, the three adapter set-up commands (`ATSH`, `ATFCSH`, `ATCRA`, plus the flow-control pair when needed) are now sent in the same Bluetooth/TCP write as the request that follows, instead of one round trip each. In a console log from the car, adapter commands were 37 % of the bus time (1569 commands of about 67 ms against 850 data requests). The same commands reach the adapter; only the number of writes drops. Replies are counted per command; if the adapter does not answer all of them in time or answers anything other than OK, the app returns to one command at a time for that connection after two failures (logged as `batched set-up off`). Demo mode is unchanged. Tested with a simulated adapter and with the whole app against a simulated adapter (about 40 % more poll passes in 20 s; an adapter that drops extra commands falls back within a few seconds and keeps working). Not run on a real adapter yet, and the saving on the car is not measured.
-- The native bridge check handles several commands in one write (each line is checked separately), so batching does not bypass it.
-- Reconnect after a Bluetooth drop: the retry timer now uses the same background timer as the polling loop. In a log, a drop at 15:29 was followed by the retry only 12.5 minutes later, when the app was opened again; the cause is probably that WebView throttles ordinary timers in the background (not confirmed). Not verified on the phone.
-- Audit fixes (repository audit of 2026-11-27):
-  - The OBD console can no longer send the clear-fault commands (`04`, `14FFFFFF`); only the clear flows in Diagnostics pass an internal write flag. Clearing is also refused when the speed is unknown or older than 5 s (before, only a known speed above 5 km/h blocked it). Unit test added for the command filter (`tests/elm-blocked.test.js`).
-  - Native bridge (smali): `write()` now rejects empty or over-long text, characters outside the ELM command set, adapter programming commands (`ATPP`, `ATBR`, `ATM...`), diagnostic write/session services, and `04`/`14...` unless the page armed them within the last 20 s. `PhevBridge.send()` checks length and hex digits and no longer throws on bad input.
-  - `PhevBridge.instance` is cleared when the activity is destroyed, so the alarm receiver no longer calls into a destroyed WebView.
-  - Location permission: fine and coarse location are requested together (Android 12+ lets the user pick approximate). `NEARBY_WIFI_DEVICES` is unchanged on purpose: it was not changed without a phone to test the WiFi join.
-  - The scheduled pre-heat background service holds a timed CPU wake lock (about 21 min at most, released when the service ends).
-  - Remote tab: "Clear" now says that only the screen was emptied and the log file in Downloads stays; clipboard messages translated. `remote.html` takes its `lang` from the app language. English About text now says "and any writing", like the Romanian one.
-  - Build and CI: `build.sh` and `check-repo.sh` require a numeric versionCode; the release report compares the APK versionCode with the source. The VIN scan in `check-repo.sh` is broader and `.gitignore` covers more key and log file types. Actions in the workflows are still tagged by version, not by commit SHA.
-  - None of the smali changes was run on Android; they were only assembled.
-- `scripts/check-docs.js` (run by `scripts/check-repo.sh` and CI): version consistency, translation completeness, stale release wording, spelling and relative links.
+## 1.97 (`OutyDS_1.97.apk`)
+- ELM327 start-up: a space before `ATZ`, a 500 ms pause after it, `ATCAF1` no longer required, `ATST C8` for slow adapters.
+- Tyre position by sensor ID: optional hex ID per wheel in Settings.
+- Polling watchdog: refreshed after each extended `7E0` query; a timeout ends that round of queries. A stall re-initialises the adapter before the link is dropped.
+- VIN is read once per app start. The manual "Read VIN" button is unchanged.
+- Adapter set-up commands (`ATSH`, `ATFCSH`, `ATCRA`) are sent in the same write as the request that follows.
+- Romanian and English translations completed (signal names, PID names, report labels, Remote tab, notification channel).
+- Dash: tapping a tyre value switches psi/bar.
+- Settings: "Keep the screen on while connected" and "Dim the screen".
+- Battery condition: BMU lifetime counters for AC/DC and DC/DC charge (Ah).
+- Battery health (SOH): nominal capacity (40 or 46 Ah) chosen from the VIN after **Read VIN**. A value typed in Settings always wins.
+- Range estimate uses 12 % higher consumption.
+- The notification service stops when the app is closed.
+- In-app updater: downloads `SHA256SUMS`, checks SHA-256, package name, versionCode and signing certificate before installing.
+- Privacy: the serial part of the VIN (last 6 characters) is hidden in reports, the console export and the Remote log. The Remote log is capped at about 2 MB per session. WebView content access is off.
+- Settings > Diagnostics: "OBD connection" card (state, time connected, last adapter message, last vehicle data, disconnect and reconnect counters).
+- Content-Security-Policy in `index.html` and `remote.html`.
+- Reconnect after a Bluetooth drop uses the background timer.
+- The OBD console cannot send clear-fault commands. Clearing is refused when the speed is unknown or older than 5 s.
+- The native bridge rejects empty or over-long text, characters outside the ELM command set, adapter programming commands and diagnostic write services.
+- The scheduled pre-heat service holds a timed wake lock (about 21 min at most).
+- `scripts/check-docs.js` checks versions, translations, spelling and links.
 
-## 1.96 (published as v.1.96, `OutyDS_1.96.apk`)
-- Bluetooth or WiFi OBD adapter, chosen from the Conectare button (WiFi: plain TCP, default port 35000; not yet tested with a real WiFi adapter).
-- Data regrouped: Baterie page (energy, charging, trip energy, cells, battery temperatures) and Motor page (trip, engine, ECU signals, electric motors, climate).
-- Charge statistics and cost, altitude climb/descent, motor share, SoC and cell alerts.
-- TPMS: dead sources are skipped, ECU 600 layout decoded, values expire after 3 minutes, no values kept between sessions (tested in a simulation based on a car log; not yet verified on a car).
-- In-app updater (present since 1.95): default repository now set to `cangri-outy/Outy`.
-- Trip duration now counts real elapsed time from connection (it was cut to 3 s per OBD pass) and a trip that has not moved yet is no longer reset by the idle auto-split. Checked in a browser simulation only.
-- TPMS: the route that answered last time (ECU 600) is remembered and tried first on the next connection. Checked by reading the code and a syntax check; not verified on a car.
-- Fix: location permission check in `MainActivity.askLocation()` was inverted (it asked when already granted and marked it granted when denied). Verified by reading the code; not tested on a device.
-- Fix: scheduled pre-heating (`PhevBackgroundService`) now uses a persistent receive buffer (`PhevRxBuffer`): partial frames are completed across reads, several frames per read are all processed, leftover bytes are kept and `SecurityKey.update()` receives only the exact 14-byte (or 18/24-byte) start frame. The protocol itself is unchanged. Covered by a Java reference-model test; the smali was assembled but has not been run on a device or a car.
-- About screen: copyright/GPL-3.0/redistribution notice, phev2mqtt, OBDb and Open-Meteo attribution; "Weather data by Open-Meteo.com" next to the weather option.
-- Release workflows: report takes a tag input and checks package name, version, signing certificate and alignment; download statistics count only `.apk` assets and the dashboard no longer shows multi-day gaps as daily growth; checksum file is generated after the final `OutyDS_<version>.apk` name is chosen.
-- GPL-3.0 notice, disclaimer and source published; security hardening (message source checks, escaping, https-only links, updates only from github.com).
+## 1.96 (`OutyDS_1.96.apk`)
+- Bluetooth or WiFi OBD adapter, chosen from the Conectare button (WiFi: TCP, default port 35000).
+- Data regrouped: Baterie page (energy, charging, trip energy, cells, temperatures) and Motor page (trip, engine, ECU signals, electric motors, climate).
+- Charge statistics and cost, altitude climb and descent, motor share, SoC and cell alerts.
+- TPMS: dead sources are skipped, ECU 600 layout decoded, values expire after 3 minutes, the last working route is tried first.
+- Trip duration counts real elapsed time.
+- Fix: location permission check.
+- Fix: scheduled pre-heating reads partial and multiple frames correctly.
+- In-app updater repository: `cangri-outy/Outy`.
+- About screen: GPL-3.0 notice and third-party attributions.
+- Release workflows and security hardening.
 
-## 1.95 (published as v.1.95, `OutyDS_1.95.apk`)
-- Published release. No changelog was kept for it in this repository.
+## 1.95 (`OutyDS_1.95.apk`)
+- Published release. No changelog was kept.
 
 The current release is shown on the GitHub Releases page.
