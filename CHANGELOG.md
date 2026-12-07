@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.98
+- Heating schedule in the Remote tab: daily or weekly schedule inside the app, and editing the car's own climate timers (read from the car, send to the car).
+- Settings: keep the screen always on while the app is open.
+- The Connect button shows its state: Connect, Connecting, Connected.
+- Dash (Tablou): GPS heading with cardinal points, in front of the car.
+- Logs: `OutyDS-log-*` and `OutyDS-capture-*` files in Downloads older than 7 days are deleted.
+- Polling: the screen in view gets polling priority (advanced list on the Engine tab, cells view on the Battery tab, Flow page, Dash). On the Dash the timers for tyres, climate, coolant, fuel and the 12 V battery are not stretched while parked or charging.
+- Advanced list: polled in the same component order as on screen. Marked "no response" after 2 misses and retried after 3 s. Shows "X of N read, N no answer". Commands that never answer are remembered for 3 days and get one retry at the next start.
+- Cell temperatures (`761 2103`) alternate with the cell voltages.
+- Extra ECU data is polled at different rates: fast for quick signals, slower for the rest.
+- Faster data: the app stops asking `015E` after 3 timeouts, uses a 2 s timeout for `7E0` `01xx` requests, and stops polling the generator after 6 empty answers while the engine runs.
+- Generator (ECU 73C): the answer is read from 73D, with 744 as fallback.
+- Fuel level: readings above 100 % are ignored and the last good value is kept.
+- Extra ECU data (selector, regen, brake pressure, A/C compressor, fans, steering angle, AWC) is read on the Flow page and in the Dash. While a CSV is recording it is also read every 5 s on other pages. A value not refreshed for 15 s is hidden.
+- CSV report: a value not refreshed in the last 30 s is left empty.
+- Settings > Diagnostics: CAN bus monitor. It listens for 6 s (`ATMA`) and shows which frames the car sends (287, 288, 289, 28B and others). It sends nothing to the car.
+- Settings > Diagnostics > OBD connection: the adapter version (`ATI`) is shown.
+- Advanced diagnostics: signals grouped by component (HV battery, electric motors, climate, engine, dash and body, tyres, chassis and safety).
+- Flow: the app no longer labels "Save mode" from battery power near zero (the car does not report that mode over OBD).
+
 ## 1.97 (`OutyDS_1.97.apk`)
 - ELM327 start-up: a space before `ATZ`, a 500 ms pause after it, `ATCAF1` no longer required, `ATST C8` for slow adapters.
 - Tyre position by sensor ID: optional hex ID per wheel in Settings.
