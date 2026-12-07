@@ -108,3 +108,6 @@ summary{cursor:pointer;color:var(--muted);padding:6px 0}
 .phevTabBtn{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;padding:9px 4px;border-radius:10px;font-size:13.5px}
 .phevTabBtn.on{background:var(--teal);color:#06231d}
 .phevPage{display:flex;flex-direction:column;gap:12px}
+
+.schRow{padding:6px 0;border-top:1px solid #1b2c46}.schTop{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px}.schRow .dayChips{margin-left:0}.schRow .dayChip{width:26px;height:26px;font-size:11px;border:0}.schT,.schD{background:#0f1d31;color:inherit;border:1px solid #1b2c46;border-radius:6px;padding:3px}
+.phevBtn:disabled{opacity:.85;cursor:default}.phevBtn.isOn{background:var(--teal);color:#06231d}

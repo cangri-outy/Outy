@@ -14,6 +14,6 @@
 Remote heating/cooling commands were attempted on a real 2016 vehicle and did not work successfully.
 
 ## Tags
-Tag status (checked 2026-11-28): `v.1.95` contains only the readme files, so `OutyDS_1.95.apk` has no matching source. `v.1.96` and `v.1.97` contain the Apktool project of their APKs.
+Tag status (checked 2026-11-28): `v.1.95` contains only the readme files, so `OutyDS_1.95.apk` has no matching source. `v.1.96` and `v.1.97` contain the Apktool project of their APKs. `v.1.98` points at commit `b188ebb`, which holds the 1.97 source, so the published `OutyDS_1.98.apk` does not match the source at that tag; the 1.98 source is on `main` (checked 2026-12-07: the payload built from `main` equals the published APK in all 29 entries outside `META-INF/`).
 
-Project version: **1.97** (`app/apktool.yml`). The current release is the one shown on the [Releases page](https://github.com/cangri-outy/Outy/releases).
+Project version: **1.98** (`app/apktool.yml`). The current release is the one shown on the [Releases page](https://github.com/cangri-outy/Outy/releases).

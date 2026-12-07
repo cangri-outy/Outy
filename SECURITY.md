@@ -10,7 +10,7 @@ Security reports are handled on a **best-effort** basis. There is **no guarantee
 - Useful details: OutyDS version, Android version, steps to reproduce and impact.
 
 ## Supported versions
-Only the latest published release (see the [Releases page](https://github.com/cangri-outy/Outy/releases)) is considered. The repository files are version 1.97.
+Only the latest published release (see the [Releases page](https://github.com/cangri-outy/Outy/releases)) is considered. The repository files are version 1.98.
 
 ## Vehicle communication scope
 - The OBD part (Bluetooth or WiFi adapter) is intended for reading vehicle data. Manually typed console commands are filtered to read-only diagnostic services; the console cannot send the clear-fault commands. The only write-type operation is clearing fault codes, which the user starts from the diagnostics screens with a confirmation. It is refused above 5 km/h and also when the current speed is unknown or out of date.
@@ -23,13 +23,13 @@ Only the latest published release (see the [Releases page](https://github.com/ca
 - Verify downloads with the `SHA256SUMS` file attached to a release, when one is present.
 
 ## What has been reviewed
-These points describe the **project files and the published v.1.97**. The older v.1.96 and v.1.95 do not include all of them.
+These points were reviewed for the project files and the published v.1.97. Version 1.98 changed the app (see `CHANGELOG.md`); for 1.98 only the bridge command filter (last-but-one point below) and the log retention (see `PRIVACY.md`) were re-checked against the code. The older v.1.96 and v.1.95 do not include all of them.
 
 - From 1.97, the in-app updater downloads the release's `SHA256SUMS` first (an update is refused if the release has none), then the APK into the app's private folder. Before the installer opens it checks the APK's SHA-256 against `SHA256SUMS`, the package name, a higher versionCode and the same signing certificate as the installed app. A failed check deletes the download. The checksum file comes from the same release as the APK, so it detects damaged or mismatched downloads but not a compromised release; the certificate check covers that case.
 - From 1.97, `index.html` and `remote.html` carry a Content-Security-Policy (scripts only from the bundled files, network only to api.github.com and api.open-meteo.com). Checked in desktop Chromium, not in Android WebView.
 - The WebView navigates only within the bundled pages, and the native bridge only opens `https://` links and only downloads updates from `https://github.com/`.
 - Messages between the app's pages are checked for the expected source frame.
-- From 1.97 the native bridge checks every text the page writes to the adapter (length, characters, adapter-programming commands, diagnostic write and session services; the clear-fault commands only shortly after the page armed them). This is a filter in the app, not a security boundary against code that already runs in the WebView. Not run on Android; assembled only.
+- From 1.97 the native bridge checks every text the page writes to the adapter (length, characters, adapter-programming commands, diagnostic write and session services; the clear-fault commands only shortly after the page armed them). This is a filter in the app, not a security boundary against code that already runs in the WebView. Not run on Android; assembled only. In 1.98 the exact command `ATMA` (read-only bus monitor in Settings > Diagnostics) is also accepted by the bridge; any other command starting with `ATM` is still refused.
 - Some dynamic values shown in the interface are escaped. **No blanket guarantee is made** that every dynamic value in every code path is escaped.
 
 ## Known limitations

@@ -177,7 +177,7 @@ No. Support is provided on a best-effort basis, without guaranteed response time
 
 What is the current version?
 
-The project files in the repository are version 1.97. The Releases page always shows the current release and what it contains.
+The project files in the repository are version 1.98. The Releases page always shows the current release and what it contains.
 
 8. Source code
 

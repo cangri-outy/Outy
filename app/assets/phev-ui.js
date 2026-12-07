@@ -50,12 +50,21 @@
   // ---- settings ----
   var DEF = { host: "192.168.8.46", port: 8080, ssid: "", psk: "", auto: false, minutes: 20, depart: 15, keyword: "", reqLoc: false, calMin: 20 };
   var S = (function () { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem("phev.settings") || "{}")); } catch (e) { return Object.assign({}, DEF); } })();
+  // The Wi-Fi name and password are kept encrypted in native storage (Android Keystore), not in localStorage.
+  // Any copy saved in localStorage by an earlier version is moved there on first start.
+  var legacyNet = (function () { try { var r = JSON.parse(localStorage.getItem("phev.settings") || "{}"); return !!(r.ssid || r.psk); } catch (e) { return false; } })();
+  try { if (N && N.loadNetCfg) { var nSsid = N.loadNetCfg("ssid"), nPsk = N.loadNetCfg("psk"); if (!S.ssid && nSsid) S.ssid = nSsid; if (!S.psk && nPsk) S.psk = nPsk; } } catch (e) { }
   function saveS() {
-    try { localStorage.setItem("phev.settings", JSON.stringify(S)); } catch (e) { }
     // Mirror the bits the background service needs (Wi-Fi + mode) into native SharedPreferences,
     // since a scheduled preheat can run with no WebView alive to read localStorage from.
     if (N.saveNetConfig) { try { N.saveNetConfig(S.ssid || "", S.psk || "", S.host, S.port | 0, S.mode || "heat"); } catch (e) { } }
+    // Keep the name/password out of localStorage only when the encrypted copy reads back identical.
+    var T = S, secured = false;
+    try { secured = !!(N.loadNetCfg && N.loadNetCfg("ssid") === (S.ssid || "") && N.loadNetCfg("psk") === (S.psk || "")); } catch (e) { }
+    if (secured) { T = Object.assign({}, S); delete T.ssid; delete T.psk; }
+    try { localStorage.setItem("phev.settings", JSON.stringify(T)); } catch (e) { }
   }
+  if (legacyNet && N && N.loadNetCfg && N.saveNetConfig) saveS();
 
   // ---- UI skeleton: persistent header (status + car + gauge), then 4 tabs ----
   root.innerHTML =
@@ -153,6 +162,18 @@
       '<label class="phevF">' + (ro ? "Doar evenimente cu locație" : "Only events with a location") + '<input id="cLoc" type="checkbox"></label>' +
       '<div class="row"><button type="button" id="cArm" class="phevBtn primary">' + L.save + '</button><button type="button" id="cOff" class="phevBtn">' + L.disarm + '</button></div>' +
       '<p id="cPlan" class="small"></p><p id="cNote" class="muted small"></p></div>' +
+
+      '<div class="card"><h3>' + tr2("Programări în aplicație (zilnic / săptămânal)", "App schedule (daily / weekly)") + '</h3>' +
+      '<p class="muted small">' + tr2("Ora de plecare: încălzirea pornește cu durata aleasă înainte. Funcționează doar dacă telefonul e lângă mașină și conectat la WiFi-ul ei, iar alarma rulează chiar dacă aplicația e închisă. Aplicația armează următoarele 14 zile: deschide-o măcar o dată la 14 zile și după repornirea telefonului.", "Departure time: heating starts the chosen duration before it. Works only if the phone is near the car and can join its Wi-Fi; the alarm runs even if the app is closed. The app arms the next 14 days: open it at least once every 14 days and after the phone restarts.") + '</p>' +
+      '<label class="phevF">' + tr2("Activează", "Enable") + '<input id="scOn" type="checkbox"></label>' +
+      '<div id="scRows"></div>' +
+      '<div class="row"><button type="button" id="scAdd" class="phevBtn">' + tr2("Adaugă programare", "Add schedule") + '</button></div>' +
+      '<p id="scNext" class="small"></p><p id="scNote" class="muted small"></p></div>' +
+
+      '<div class="card"><h3>' + tr2("Programări în mașină (climatizare)", "Car timers (climate)") + '</h3>' +
+      '<p class="muted small">' + tr2("Se salvează în mașină și rulează fără telefon. Ora e ora de pornire. Format scris după documentația protocolului, netestat pe mașina ta: citește întâi, modifică doar rândurile dorite.", "Stored in the car; runs without the phone. The time is the start time. Written in the format from the protocol documentation, not verified on your car: load first, change only the rows you want.") + '</p>' +
+      '<div class="row"><button type="button" id="ctLoad" class="phevBtn">' + tr2("Citește din mașină", "Load from car") + '</button><button type="button" id="ctSend" class="phevBtn primary">' + tr2("Trimite în mașină", "Send to car") + '</button></div>' +
+      '<div id="ctRows"></div><p id="ctMsg" class="small"></p></div>' +
     '</section>' +
 
     '<section class="phevPage" data-page="settings" hidden>' +
@@ -218,7 +239,11 @@
     $("pLogNote").textContent = ok ? tr2("Copiate " + text.length + " caractere în clipboard", "Copied " + text.length + " characters to the clipboard") : tr2("Nu s-a putut copia (clipboard indisponibil)", "Could not copy (clipboard unavailable)");
   });
   $("pLogClear").addEventListener("click", function () { $("pLog").textContent = ""; $("pLogNote").textContent = tr2("Ecranul a fost golit; fișierul din Downloads nu a fost șters", "Screen cleared; the file in Downloads was not deleted"); });
-  function setStatus(t) { $("pStatus").textContent = t; }
+  function setStatus(t) {
+    $("pStatus").textContent = t;
+    var b = $("pConnect"), on = t === L.on, busy = t === L.conn || t === L.wait;
+    b.textContent = on ? L.on : busy ? L.conn : L.simple; b.disabled = on || busy; b.classList.toggle("isOn", on);
+  }
 
   // ---- engine + transport ----
   var eng = null, tickT = null, refreshT = null, connected = false, wantConn = false;
@@ -447,8 +472,8 @@
     raw = JSON.parse(N.calendarEvents(now, now + 36 * 3600000));
     if (raw.error) { $("cNote").textContent = L.err + raw.error; return false; }
     var plan = E.planPreheat(raw, { minutes: S.calMin, departBeforeMin: S.depart, keyword: S.keyword, requireLocation: S.reqLoc, horizonH: 24 }, now);
-    if (!plan) { N.cancelAlarm(); $("cPlan").textContent = L.planNone; return false; }
-    var ok = N.setAlarm(plan.startAt, plan.minutes, plan.event.title || "");
+    if (!plan) { calPlan = null; armAll(); $("cPlan").textContent = L.planNone; return false; }
+    calPlan = plan; var armed = armAll(), ok = !!(armed && armed.ok);
     var when = new Date(plan.startAt);
     $("cPlan").textContent = (plan.event.title || tr2("(fără titlu)", "(no title)")) + " \u2192 " + L.heat + " " + plan.minutes + " " + L.min + " @ " + when.toLocaleString();
     $("cNote").textContent = (N.canExact() ? "" : tr2("Alarmele exacte sunt oprite: alarma poate întârzia câteva minute. ", "Exact alarms are off: the alarm may be a few minutes late. ")) + (ok ? "" : L.err + tr2("alarmă nesetată", "alarm not set"));
@@ -462,7 +487,165 @@
     var ok = replan(); if (!ok) { var tries = 0, w = setInterval(function () { if (N.hasPerm("calendar") || ++tries > 30) { clearInterval(w); if (N.hasPerm("calendar")) replan(); } }, 1000); }
     clearInterval(replanT); replanT = setInterval(function () { if (S.auto) replan(); }, 900000);
   });
-  $("cOff").addEventListener("click", function () { S.auto = false; saveS(); N.cancelAlarm(); clearInterval(replanT); $("cPlan").textContent = ""; $("cNote").textContent = ""; });
+  $("cOff").addEventListener("click", function () { S.auto = false; saveS(); calPlan = null; armAll(); clearInterval(replanT); $("cPlan").textContent = ""; $("cNote").textContent = ""; });
+
+  // ---- recurring app schedule (daily / weekly) ----
+  // The page computes the next 14 days of start times and hands the list to native code (setQueue);
+  // the alarm receiver arms the next entry each time an alarm fires, so it keeps working with the app closed.
+  var calPlan = null, schedT = null;
+  var DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];                       // Mon..Sun as Date#getDay() values
+  var DAY_SHORT = ro ? { 1: "L", 2: "Ma", 3: "Mi", 4: "J", 5: "V", 6: "S", 0: "D" } : { 1: "M", 2: "T", 3: "W", 4: "T", 5: "F", 6: "S", 0: "S" };
+  function schedItems() { return Array.isArray(S.schedItems) ? S.schedItems : (S.schedItems = []); }
+  function schedOccurrences(now) {
+    var out = [];
+    if (!S.schedOn) return out;
+    schedItems().forEach(function (it) {
+      if (!it || !it.on || !it.days || !it.days.length) return;
+      for (var off = 0; off <= 14; off++) {
+        var d = new Date(now); d.setDate(d.getDate() + off); d.setHours(it.h | 0, it.m | 0, 0, 0);
+        var start = d.getTime() - (it.min | 0) * 60000;
+        if (start > now + 5000 && it.days.indexOf(d.getDay()) >= 0) out.push({ at: start, min: it.min | 0, label: "" });
+      }
+    });
+    return out;
+  }
+  /* Arms the earliest of: the calendar plan (if any) and the recurring schedule; stores the rest for the receiver. */
+  function armAll() {
+    var list = schedOccurrences(Date.now());
+    if (S.auto && calPlan) list.push({ at: calPlan.startAt, min: calPlan.minutes, label: (calPlan.event && calPlan.event.title) || "" });
+    list.sort(function (a, b) { return a.at - b.at; });
+    if (!list.length) { try { N.cancelAlarm(); } catch (e) { } try { if (N.setQueue) N.setQueue(""); } catch (e) { } return null; }
+    var ok = false;
+    try { ok = !!N.setAlarm(list[0].at, list[0].min, list[0].label || ""); } catch (e) { }
+    try { if (N.setQueue) N.setQueue(list.map(function (x) { return x.at + ":" + x.min; }).join(";")); } catch (e) { }
+    return { at: list[0].at, min: list[0].min, ok: ok };
+  }
+  function refreshSched() {
+    var r = armAll(), nx = null, o = schedOccurrences(Date.now());
+    if (o.length) { o.sort(function (a, b) { return a.at - b.at; }); nx = o[0]; }
+    $("scNext").textContent = !S.schedOn ? "" : nx ? tr2("Următoarea pornire: ", "Next start: ") + new Date(nx.at).toLocaleString() + " (" + nx.min + " " + L.min + ")" : tr2("Nicio pornire în următoarele 14 zile.", "No start in the next 14 days.");
+    $("scNote").textContent = S.schedOn && r && !r.ok ? L.err + tr2("alarmă nesetată", "alarm not set") : "";
+    clearInterval(schedT);
+    if (S.schedOn) schedT = setInterval(function () { if (S.auto && N.hasPerm("calendar")) replan(); else armAll(); }, 900000);
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function schedRowHtml(it, i) {
+    return '<div class="schRow" data-i="' + i + '"><div class="schTop">' +
+      '<input type="checkbox" class="schOn"' + (it.on ? ' checked' : '') + '>' +
+      '<input type="time" class="schT" step="600" value="' + pad(it.h | 0) + ':' + pad(it.m | 0) + '">' +
+      '<select class="schD">' + [10, 20, 30].map(function (m) { return '<option value="' + m + '"' + (m === (it.min | 0) ? ' selected' : '') + '>' + m + ' ' + L.min + '</option>'; }).join('') + '</select>' +
+      '<button type="button" class="schDel phevBtn">×</button></div><div class="dayChips schDays">' +
+      DAY_ORDER.map(function (d) { return '<button type="button" class="dayChip schDay' + (it.days.indexOf(d) >= 0 ? ' on' : '') + '" data-d="' + d + '">' + DAY_SHORT[d] + '</button>'; }).join('') + '</div></div>';
+  }
+  function renderSched() {
+    $("scOn").checked = !!S.schedOn;
+    $("scRows").innerHTML = schedItems().map(schedRowHtml).join('');
+  }
+  function readSchedRows() {
+    var items = [];
+    Array.prototype.forEach.call($("scRows").querySelectorAll(".schRow"), function (row) {
+      var t = (row.querySelector(".schT").value || "07:30").split(":");
+      var days = [];
+      Array.prototype.forEach.call(row.querySelectorAll(".schDay.on"), function (b) { days.push(+b.dataset.d); });
+      items.push({ on: row.querySelector(".schOn").checked, h: parseInt(t[0], 10) || 0, m: parseInt(t[1], 10) || 0, min: +row.querySelector(".schD").value, days: days });
+    });
+    S.schedItems = items;
+  }
+  function schedChanged() {
+    readSchedRows(); S.schedOn = $("scOn").checked; saveS();
+    if (S.schedOn) {
+      try { if (!N.hasPerm("notifications")) N.askPerm("notifications"); } catch (e) { }
+      try { if (N.canExact && !N.canExact()) N.openExactSettings(); } catch (e) { }
+    }
+    refreshSched();
+  }
+  $("scOn").addEventListener("change", function () {
+    if ($("scOn").checked && !schedItems().length) { S.schedItems = [{ on: true, h: 7, m: 30, min: 20, days: [1, 2, 3, 4, 5] }]; renderSched(); $("scOn").checked = true; }
+    schedChanged();
+  });
+  $("scAdd").addEventListener("click", function () {
+    if (schedItems().length >= 5) { $("scNote").textContent = tr2("Maximum 5 programări.", "Maximum 5 schedules."); return; }
+    readSchedRows(); S.schedItems.push({ on: true, h: 7, m: 30, min: 20, days: [1, 2, 3, 4, 5] }); renderSched(); schedChanged();
+  });
+  $("scRows").addEventListener("click", function (e) {
+    var t = e.target, row = t.closest ? t.closest(".schRow") : null; if (!row) return;
+    if (t.classList.contains("schDay")) { t.classList.toggle("on"); schedChanged(); }
+    else if (t.classList.contains("schDel")) { readSchedRows(); S.schedItems.splice(+row.dataset.i, 1); renderSched(); schedChanged(); }
+  });
+  $("scRows").addEventListener("change", function (e) { if (e.target.classList.contains("schOn") || e.target.classList.contains("schT") || e.target.classList.contains("schD")) schedChanged(); });
+  renderSched();
+
+  // ---- car climate timers (register 0x1a, written from the values read from register 0x05) ----
+  var CT_N = 5, ctRows = [], ctDirty = [];
+  function ctSlotFromRaw(raw, i) {
+    var b0 = raw[1 + 3 * i], b1 = raw[2 + 3 * i], b2 = raw[3 + 3 * i], v = b0 | (b1 << 8) | (b2 << 16);
+    var on = !!(v & (1 << 17)), off = !!(v & (1 << 18)), hour = (v >> 12) & 31, mi = (v >> 9) & 7, dur = [10, 20, 30, 40][v & 3], days = [];
+    var empty = hour > 23 || mi > 5 || (on && off);
+    E.decodeTimer(b0, b1, b2).days.forEach(function (n) { days.push(n); });
+    return empty ? { on: false, h: 7, m: 0, dur: 10, days: [], empty: true } : { on: on, h: hour, m: mi * 10, dur: dur, days: days, empty: false };
+  }
+  function ctRender() {
+    $("ctRows").innerHTML = ctRows.map(function (r, i) {
+      return '<div class="schRow" data-i="' + i + '"><div class="schTop">' +
+        '<input type="checkbox" class="schOn"' + (r.on ? ' checked' : '') + '><span class="muted small">#' + (i + 1) + (r.empty ? ' – ' + tr2("liber", "unused") : '') + '</span>' +
+        '<input type="time" class="schT" step="600" value="' + pad(r.h) + ':' + pad(r.m) + '">' +
+        '<select class="schD">' + [10, 20, 30, 40].map(function (m) { return '<option value="' + m + '"' + (m === r.dur ? ' selected' : '') + (m === 40 ? ' disabled' : '') + '>' + m + ' ' + L.min + '</option>'; }).join('') + '</select>' +
+        '<button type="button" class="schDel phevBtn">×</button></div><div class="dayChips schDays">' +
+        DAY_FULL.map(function (n, k) { return '<button type="button" class="dayChip schDay' + (r.days.indexOf(n) >= 0 ? ' on' : '') + '" data-d="' + n + '">' + DAY_ABBR[k] + '</button>'; }).join('') + '</div></div>';
+    }).join('');
+  }
+  function ctLoad() {
+    var raw = eng && eng.state && eng.state.timersRaw;
+    if (!raw) { var conn = eng && eng.state && eng.state.started; $("ctMsg").textContent = conn ? tr2("Mașina nu a raportat încă programările; se cer…", "The car has not reported its timers yet; requesting…") : tr2("Nu ești conectat la mașină.", "Not connected to the car."); if (conn) { try { eng.refresh(); } catch (e) { } } return false; }
+    ctRows = []; ctDirty = [];
+    for (var i = 0; i < CT_N; i++) { ctRows.push(ctSlotFromRaw(raw, i)); ctDirty.push(false); }
+    ctRender(); $("ctMsg").textContent = tr2("Citit din mașină.", "Loaded from the car."); return true;
+  }
+  function ctReadRow(row) {
+    var i = +row.dataset.i, t = (row.querySelector(".schT").value || "00:00").split(":"), days = [];
+    Array.prototype.forEach.call(row.querySelectorAll(".schDay.on"), function (b) { days.push(b.dataset.d); });
+    ctRows[i] = { on: row.querySelector(".schOn").checked, h: parseInt(t[0], 10) || 0, m: Math.floor((parseInt(t[1], 10) || 0) / 10) * 10, dur: +row.querySelector(".schD").value, days: days, empty: false };
+    ctDirty[i] = true;
+  }
+  $("ctRows").addEventListener("click", function (e) {
+    var t = e.target, row = t.closest ? t.closest(".schRow") : null; if (!row) return;
+    if (t.classList.contains("schDay")) { t.classList.toggle("on"); ctReadRow(row); }
+    else if (t.classList.contains("schDel")) { var i = +row.dataset.i; ctRows[i] = { on: false, h: 7, m: 0, dur: 10, days: [], empty: true }; ctDirty[i] = true; ctRender(); }
+  });
+  $("ctRows").addEventListener("change", function (e) { var row = e.target.closest ? e.target.closest(".schRow") : null; if (row) ctReadRow(row); });
+  $("ctLoad").addEventListener("click", ctLoad);
+  $("ctSend").addEventListener("click", function () {
+    if (!eng || !eng.state || !eng.state.started) { $("ctMsg").textContent = tr2("Nu ești conectat la mașină.", "Not connected to the car."); return; }
+    if (!eng.state.timersRaw) {
+      $("ctMsg").textContent = tr2("Mașina nu a raportat încă programările. Se cer acum, încearcă din nou în câteva secunde…", "The car has not reported its timers yet. Requesting them now; try again in a few seconds…");
+      try { eng.refresh(); } catch (e) { }
+      var n0 = 0, w0 = setInterval(function () { if (eng.state.timersRaw) { clearInterval(w0); ctLoad(); } else if (++n0 >= 8) { clearInterval(w0); $("ctMsg").textContent = tr2("Mașina nu a trimis programările. Nu pot scrie fără ele.", "The car did not send its timers. Cannot write without them."); } }, 1000);
+      return;
+    }
+    if (!ctRows.length) { $("ctMsg").textContent = tr2("Apasă întâi „Citește din mașină”, apoi modifică un rând.", "Press \u201cLoad from car\u201d first, then change a row."); return; }
+    if (ctDirty.indexOf(true) < 0) { $("ctMsg").textContent = tr2("Nicio modificare de trimis.", "No changes to send."); return; }
+    var slots = [], i, r;
+    for (i = 0; i < CT_N; i++) {
+      r = ctRows[i];
+      if (!ctDirty[i]) { slots.push(null); continue; }
+      if (r.empty) { slots.push({ empty: true }); continue; }
+      if (r.on && !r.days.length) { $("ctMsg").textContent = tr2("Alege cel puțin o zi la programarea #", "Pick at least one day for timer #") + (i + 1); return; }
+      if (r.dur === 40) { $("ctMsg").textContent = tr2("Alege 10, 20 sau 30 min la programarea #", "Pick 10, 20 or 30 min for timer #") + (i + 1); return; }
+      slots.push({ on: r.on, hour: r.h, minute: r.m, durationMin: r.dur, days: r.days });
+    }
+    $("ctMsg").textContent = tr2("Se trimite…", "Sending…");
+    var payload = eng.setClimateTimers(slots, function (err) {
+      if (err) { $("ctMsg").textContent = L.err + (err.message || err); return; }
+      log("climate timers written");
+      try { eng.refresh(); } catch (e) { }
+      var n = 0, w = setInterval(function () {
+        var raw = eng && eng.state && eng.state.timersRaw, same = !!(raw && payload && payload.slice(0, 15).join(",") === raw.slice(1, 16).join(","));
+        if (same) { clearInterval(w); ctLoad(); $("ctMsg").textContent = tr2("Confirmat: mașina raportează noile programări.", "Confirmed: the car reports the new timers."); }
+        else if (++n >= 8) { clearInterval(w); $("ctMsg").textContent = tr2("Trimis, dar mașina nu a confirmat noile valori. Apasă „Citește din mașină” ca să verifici.", "Sent, but the car did not confirm the new values. Press “Load from car” to check."); }
+      }, 1000);
+    });
+    if (!payload) return;
+  });
 
   // ---- scheduled job: connect, send preheat, confirm; retry every 30 s up to 20 min, max 3 sends (same policy as the Pi helper) ----
   var job = null;
@@ -479,16 +662,18 @@
       setTimeout(step, 30000);
     })();
   }
-  window.__phevAlarm = function (min) { if (S.auto) runJob(min); };
+  window.__phevAlarm = function (min) { if (S.auto || S.schedOn) runJob(min); if (S.schedOn) setTimeout(function () { refreshSched(); }, 3000); };
   function onStarted() { /* nothing extra: job loop and buttons use eng.state.started */ }
 
   // alarm that fired while the app was closed (within 20 min)
   try {
     var as = JSON.parse(N.alarmState());
-    if (S.auto && as.firedAt && Date.now() - as.firedAt < 20 * 60000) runJob(as.alarmMin || S.calMin);
+    if ((S.auto || S.schedOn) && as.firedAt && Date.now() - as.firedAt < 20 * 60000) runJob(as.alarmMin || S.calMin);
     else if (as.firedAt) N.clearFired();
     if (S.auto && as.alarmAt && as.alarmAt > Date.now()) { $("cPlan").textContent = tr2("Alarmă armată @ ", "Alarm armed @ ") + new Date(as.alarmAt).toLocaleString(); replanT = setInterval(function () { if (S.auto) replan(); }, 900000); }
   } catch (e) { }
+  if (S.schedOn) refreshSched();
+  try { if (N.pruneLogs) { var pr = N.pruneLogs(7); if (pr > 0) log(tr2("Jurnale vechi (peste 7 zile) șterse: ", "Old logs (over 7 days) removed: ") + pr); } } catch (e) { }
 
   // ---- OutyDS: commands from / status to the Settings > Car WiFi page (parent window) ----
   (function () {

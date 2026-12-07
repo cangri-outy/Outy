@@ -12,7 +12,7 @@
   var R = { BATT_WARN: 0x02, PREAC: 0x10, TIME: 0x12, ACK_PREAC_TERM: 0x13, VIN: 0x15,
     SETTINGS: 0x16, AC_OPER: 0x1a, SET_AC_MY18: 0x1b, AC_MODE: 0x1c, BATT: 0x1d,
     PLUG: 0x1e, CHARGE: 0x1f, CLIMATE_TIMERS: 0x05, SET_AC_MODE_MY14: 0x02, SET_AC_EN_MY14: 0x04,
-    REGISTER: 0x10, UNREGISTER: 0x15, DOORS: 0x24, LIGHTS: 0x23, HEADLIGHTS_W: 0x0a, PARKING_W: 0x0b, CANCEL_CHARGE_TIMER: 0x17 };
+    REGISTER: 0x10, UNREGISTER: 0x15, DOORS: 0x24, LIGHTS: 0x23, HEADLIGHTS_W: 0x0a, PARKING_W: 0x0b, CANCEL_CHARGE_TIMER: 0x17, SET_CLIMATE_TIMERS: 0x1a };
 
   function hex(a) { var s = ""; for (var i = 0; i < a.length; i++) s += (a[i] < 16 ? "0" : "") + a[i].toString(16); return s; }
   function unhex(s) { var o = []; for (var i = 0; i + 1 < s.length; i += 2) o.push(parseInt(s.substr(i, 2), 16)); return o; }
@@ -134,6 +134,19 @@
     return out;
   }
 
+  /* Inverse of decodeTimer. slot: {on, hour 0-23, minute 0|10..50, durationMin 10|20|30, days ["Sun".."Sat"]};
+   * slot.empty -> the "unused slot" pattern from the protocol README (00 fe 07).
+   * "on" sets bit 17, "off" sets bit 18 (README timer layout). Returns [b0,b1,b2] or null if invalid. */
+  var DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  function encodeTimer(slot) {
+    if (slot.empty) return [0x00, 0xfe, 0x07];
+    var dur = { 10: 0, 20: 1, 30: 2 }[slot.durationMin], h = slot.hour | 0, m = slot.minute | 0, v = 0;
+    if (dur === undefined || h < 0 || h > 23 || m < 0 || m > 50 || m % 10 !== 0) return null;
+    v = dur | ((m / 10) << 9) | (h << 12) | (slot.on ? (1 << 17) : (1 << 18));
+    (slot.days || []).forEach(function (n) { var i = DAY_NAMES.indexOf(n); if (i >= 0) v |= 1 << (2 + i); });
+    return [v & 255, (v >> 8) & 255, (v >> 16) & 255];
+  }
+
   function Engine(opts) {
     this.opts = opts || {};
     this.send = this.opts.send || function () {};
@@ -217,7 +230,7 @@
       case R.AC_MODE: if (d.length === 1) {
         st.acMode = ["unknown", "cool", "heat", "windscreen"][d[0] & 0x0f] || "unknown";
         st.acDuration = ({ 0x00: 10, 0x10: 20, 0x20: 30 })[d[0] & 0xf0] || null; } break;
-      case R.CLIMATE_TIMERS: st.timers = decodeClimateTimers(d); break;
+      case R.CLIMATE_TIMERS: st.timers = decodeClimateTimers(d); st.timersRaw = d.length >= 16 ? Array.prototype.slice.call(d, 0, 16) : null; break;
       case R.TIME: if (d.length === 7) st.carTime = { y: 2000 + d[0], mo: d[1], d: d[2], h: d[3], mi: d[4], s: d[5] }; break;
       case R.VIN: if (d.length >= 20) { var s = ""; for (var i = 1; i < 18; i++) s += String.fromCharCode(d[i]); st.vin = s; } break;
       // Door/Lock status (upstream README #0x24): byte0 lock(1=locked,2=unlocked), 3..8 doors/boot/bonnet, 9 headlights
@@ -260,6 +273,22 @@
     } else if (my === 18 || my === 24) {
       this.setRegister(R.SET_AC_MY18, [m === 0 ? 1 : 2, m, d, 0], cb);
     } else cb && cb(new Error("car not started yet"));
+  };
+  /* Write the five climate timers (register 0x1a, 16 bytes: timers 1-5 in bytes 0-14, byte 15 = 0x01 as in the
+   * README examples). slots: array of 5, each either null (keep what the car reported) or a slot for encodeTimer().
+   * Needs the register 0x05 contents read from the car first, so untouched slots are written back unchanged. */
+  Engine.prototype.setClimateTimers = function (slots, cb) {
+    var raw = this.state.timersRaw;
+    if (!raw || raw.length < 16) return cb && cb(new Error("timers not read from the car yet"));
+    var payload = [], i, b;
+    for (i = 0; i < 5; i++) {
+      b = slots && slots[i] ? encodeTimer(slots[i]) : [raw[1 + 3 * i], raw[2 + 3 * i], raw[3 + 3 * i]];
+      if (!b) return cb && cb(new Error("invalid timer " + (i + 1)));
+      payload.push(b[0], b[1], b[2]);
+    }
+    payload.push(0x01);
+    this.setRegister(R.SET_CLIMATE_TIMERS, payload, cb);
+    return payload;
   };
   Engine.prototype.resetPreAC = function (cb) { this.setRegister(R.ACK_PREAC_TERM, [1], cb); };
   /* Headlights / parking lights (upstream README "Write registers": 0xa, 0xb; 0x1=on, 0x2=off) */
@@ -315,6 +344,6 @@
 
   return { Engine: Engine, SecurityKey: SecurityKey, encode: encode, parseStream: parseStream,
     validateAndDecode: validateAndDecode, validateChecksum: validateChecksum, checksum: checksum,
-    xorWith: xorWith, decodeTimer: decodeTimer, decodeClimateTimers: decodeClimateTimers,
+    xorWith: xorWith, decodeTimer: decodeTimer, decodeClimateTimers: decodeClimateTimers, encodeTimer: encodeTimer,
     planPreheat: planPreheat, hex: hex, unhex: unhex, T: T, R: R };
 });

@@ -505,6 +505,7 @@ body.oled #dash{--bg:#000;--panel:#05080d}
 /* duplicates of values already shown elsewhere: fuel rate, fuel level, 12 V module voltage, outside temp (climate) */
 #xp94,#xp47,#xp66,#xp70{display:none!important}
 
+#obdbList .obCnt{margin:6px 0;font-size:13px;opacity:.8}#obdbList .obG{margin:16px 0 2px;padding:4px 8px;border-radius:6px;background:rgba(56,226,196,.14);font-weight:800;font-size:14px}
 #obdbList .obH{margin:12px 0 4px;font-weight:700;font-size:13px;color:var(--accent,#38E2C4)}
 #obdbList .obR{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid rgba(128,150,180,.18);font-size:13px}
 #obdbList .obR span{opacity:.85}
@@ -689,3 +690,5 @@ body.light .setTile{border-color:#D3DEEB}
 .updBox h3{margin:0 0 8px}.updNotes{white-space:pre-wrap;max-height:30vh;overflow:auto;font-size:13px;opacity:.85}
 #pg_upd input[type=text]{width:100%;box-sizing:border-box;margin:4px 0 10px;padding:10px;border-radius:8px;border:1px solid #27405f;background:#0b1626;color:inherit}
 #pg_upd progress,.updBox progress{width:100%}
+
+#dash #d_hdg{position:absolute;left:8.4%;top:50%;transform:translate(-50%,-50%);text-align:center;line-height:1.05;font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}#dash #d_hdg b{display:block;font-size:1.5em;font-weight:800}#dash #d_hdg small{display:block;font-size:.8em;color:var(--mut);font-weight:700}

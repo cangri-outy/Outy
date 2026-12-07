@@ -1,6 +1,6 @@
 # OutyDS User Guide
 
-This guide describes how to install, update and use OutyDS **1.97** (package `ro.outyds.app`) for the Mitsubishi Outlander PHEV.
+This guide describes how to install, update and use OutyDS **1.98** (package `ro.outyds.app`) for the Mitsubishi Outlander PHEV.
 
 **About this guide**
 
@@ -28,7 +28,7 @@ This guide describes how to install, update and use OutyDS **1.97** (package `ro
 OutyDS is distributed only through GitHub Releases. Google Play is not used. Always download the APK from the official repository.
 
 1. Open the [latest release page](https://github.com/cangri-outy/Outy/releases/latest).
-2. In **Assets**, tap the `OutyDS_<version>.apk` file (for example `OutyDS_1.97.apk`). The release also contains a `SHA256SUMS` file.
+2. In **Assets**, tap the `OutyDS_<version>.apk` file (for example `OutyDS_1.98.apk`). The release also contains a `SHA256SUMS` file.
 3. Wait for the download to finish.
 4. Open the downloaded APK from your Files or Downloads application.
 5. If Android shows a security warning, open **Settings** from the warning and allow your browser or file manager to install unknown apps. The wording of these prompts depends on the phone and the Android version.

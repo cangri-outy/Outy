@@ -369,7 +369,7 @@
       <div class="card">
         <p><span class="muted small" data-i18n="updCurL">Versiune instalată</span>: <b id="updCur">—</b></p>
         <label class="small muted" for="updRepo" data-i18n="updRepoL">Repo GitHub (owner/repo)</label>
-        <input id="updRepo" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="owner/repo">
+        <input id="updRepo" type="text" readonly autocapitalize="off" autocomplete="off" spellcheck="false">
         <label class="small"><input id="updAuto" type="checkbox"> <span data-i18n="updAutoL">Verifică la pornire</span></label>
         <div class="row"><button type="button" id="updCheck" class="primary" data-i18n="updCheckL">Verifică acum</button></div>
         <progress id="updBar" max="100" value="0" hidden></progress>
@@ -407,6 +407,7 @@
       <label class="check"><input type="checkbox" id="optAutoRec"> <span data-i18n="autoRec">Reconectare automată</span></label>
       <label class="field row"><span data-i18n="optKeep">Rămâne conectată în fundal (notificare + colectare cursă la 2 s)</span><input type="checkbox" id="optKeepAlive"></label>
       <label class="field row"><span data-i18n="optKeepScr">Ecran aprins cât timp e conectată</span><input type="checkbox" id="optKeepScr"></label>
+      <label class="field row"><span data-i18n="optAwakeAll">Ecran mereu aprins (cât timp aplicația e deschisă)</span><input type="checkbox" id="optAwakeAll"></label>
       <label class="field row"><span data-i18n="optDimScr">Ecran întunecat (cu ecran aprins)</span><input type="checkbox" id="optDimScr"></label>
       <label class="field"><span data-i18n="speedSrc">Sursa vitezei</span><select id="optSpeedSrc"><option value="auto" data-i18n="spAuto">Automat (mașină + GPS)</option><option value="car" data-i18n="spCar">Doar mașina</option><option value="gps" data-i18n="spGps">Doar GPS</option></select></label>
     </div>
@@ -501,6 +502,7 @@
     <div class="card" id="cnCard">
       <h3 data-i18n="cnT">Conexiune OBD</h3>
       <div><span data-i18n="cnLState">Stare</span><b id="cnState">--</b></div>
+      <div><span data-i18n="cnLVer">Versiune adaptor</span><b id="cnVer">--</b></div>
       <div><span data-i18n="cnLUp">Timp conectat</span><b id="cnUp">--</b></div>
       <div><span data-i18n="cnLRx">Ultimul mesaj de la adaptor</span><b id="cnRx">--</b></div>
       <div><span data-i18n="cnLData">Ultimele date de la mașină</span><b id="cnData">--</b></div>
@@ -518,6 +520,12 @@
       <div id="dgOut"></div>
       <div id="dgFfOut"></div>
       <div class="row dgBtns"><button type="button" id="dgCopy" class="ghost" data-i18n="dgCopyBtn">Copiază raport</button><button type="button" id="dgExport" class="ghost" data-i18n="dgExpBtn">Exportă raport</button></div>
+    </div>
+    <div class="card" id="monCard">
+      <h3 data-i18n="monT">Monitor magistrală CAN</h3>
+      <p class="muted small" data-i18n="monHint">Doar ascultă câteva secunde și arată ce cadre trimite mașina. Nu trimite nimic către mașină.</p>
+      <div class="row dgBtns"><button type="button" id="monBtn" class="ghost" data-i18n="monBtn">Ascultă 6 s</button></div>
+      <div id="monOut" class="muted small"></div>
     </div>
     <div class="card">
       <h3 data-i18n="dtcT">Coduri de eroare (DTC)</h3>
@@ -602,7 +610,7 @@
       <div class="row"><button type="button" id="logCopy" class="primary" data-i18n="diagCopy">Copiază</button><button type="button" id="logExport" data-i18n="diagExport">Exportă</button><button type="button" id="logClear" class="ghost warn" data-i18n="clearLog">Golește jurnalul</button></div>
       <p class="muted small" data-i18n="logAllHint">Copiază / Exportă includ tot jurnalul sesiunii (până la 5000 de linii: cursă + comenzi manuale), nu doar ultimele 200 afișate.</p>
     </div>
-    <p class="muted small about" data-i18n="about">OutyDS 1.97 — aplicație gratuită pentru Outlander PHEV (ani vizați: 2013–2018; verificată doar cu loguri de la o mașină din 2016). Software liber sub licență GNU GPL v3, fără nicio garanție; cod sursă: github.com/cangri-outy/Outy. Neoficial, neafiliat Mitsubishi Motors. Folosește-l pe propria răspundere — comenzile către mașină (climă, lumini, încărcare) și orice scriere sunt riscul tău. Copyright © autorii OutyDS. Acest program este software liber: îl poți redistribui și modifica conform GNU GPL v3 (gnu.org/licenses/gpl-3.0), fără nicio garanție; textul licenței și codul sursă (proiect Apktool/Smali, fără sursa Java/Kotlin originală) sunt în repo, iar la redistribuire trebuie păstrate aceste note. Conține cod portat din phev2mqtt (GPL-3.0). Formatele datelor provin din OBDb (CC BY-SA 4.0, adaptate/selectate). Weather data by Open-Meteo.com (CC BY 4.0).</p>
+    <p class="muted small about" data-i18n="about">OutyDS 1.98 — aplicație gratuită pentru Outlander PHEV (ani vizați: 2013–2018; verificată doar cu loguri de la o mașină din 2016). Software liber sub licență GNU GPL v3, fără nicio garanție; cod sursă: github.com/cangri-outy/Outy. Neoficial, neafiliat Mitsubishi Motors. Folosește-l pe propria răspundere — comenzile către mașină (climă, lumini, încărcare) și orice scriere sunt riscul tău. Copyright © autorii OutyDS. Acest program este software liber: îl poți redistribui și modifica conform GNU GPL v3 (gnu.org/licenses/gpl-3.0), fără nicio garanție; textul licenței și codul sursă (proiect Apktool/Smali, fără sursa Java/Kotlin originală) sunt în repo, iar la redistribuire trebuie păstrate aceste note. Conține cod portat din phev2mqtt (GPL-3.0). Formatele datelor provin din OBDb (CC BY-SA 4.0, adaptate/selectate). Weather data by Open-Meteo.com (CC BY 4.0).</p>
 
     </div>
   </section>
@@ -639,6 +647,7 @@
   <svg id="d_road" viewBox="0 0 620 224" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><g stroke="var(--mut)" stroke-width="3" stroke-dasharray="26 34" opacity=".4"><line class="rl" x1="-60" x2="700" y1="8" y2="8"/><line class="rl" x1="-60" x2="700" y1="216" y2="216"/></g><g stroke="var(--text)" stroke-width="1.6" opacity=".16" stroke-dasharray="40 120" stroke-linecap="round"><line class="rs" x1="-100" x2="720" y1="30" y2="30"/><line class="rs s2" x1="-100" x2="720" y1="196" y2="196"/><line class="rs s3" x1="-100" x2="720" y1="20" y2="20"/></g></svg>
 <svg id="d_carSvg" viewBox="0 18 360 196.4" style="position:absolute;left:16.9%;top:0;width:66.1%;height:100%" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><linearGradient id="d_bcGrad" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#45b0f9"/><stop offset="0.5" stop-color="#3384f8"/><stop offset="1" stop-color="#1d41f5"/></linearGradient><filter id="d_bl"><feGaussianBlur stdDeviation="3.5"/></filter></defs><image id="d_carImgD" href="car_top.jpg" x="0" y="18" width="360" height="196.4" preserveAspectRatio="xMidYMid meet"/><g id="d_hls" style="mix-blend-mode:screen"><ellipse id="d_hEng" cx="70" cy="115" rx="24" ry="24" fill="#FF4A3C"/><ellipse id="d_hGen" cx="66" cy="152" rx="14" ry="10" fill="#FFB020"/><ellipse id="d_hFront" cx="112" cy="116" rx="20" ry="12" fill="#2EE6C8"/><ellipse id="d_hBat" cx="196" cy="116" rx="44" ry="38" fill="#3C8DFF"/><ellipse id="d_hRear" cx="252" cy="127" rx="13" ry="20" fill="#2EE6C8"/></g><g id="d_batCells" transform="matrix(0 1.4938 -0.8556 0 389.9 -150.6)"><rect class="bcbg" x="154.4" y="181" width="48.2" height="90" rx="1.5"/><rect class="bc" id="d_bc0" x="155.4" y="182.0" width="46.2" height="3.6" rx="0.8"/><rect class="bc" id="d_bc1" x="155.4" y="187.6" width="46.2" height="3.6" rx="0.8"/><rect class="bc" id="d_bc2" x="155.4" y="193.2" width="46.2" height="3.6" rx="0.8"/><rect class="bc" id="d_bc3" x="155.4" y="198.8" width="46.2" height="3.6" rx="0.8"/><rect class="bc" id="d_bc4" x="155.4" y="204.4" width="46.2" height="3.6" rx="0.8"/><rect class="bc" id="d_bc5" x="155.4" y="210.0" width="46.2" height="3.6" rx="0.8"/><rect class="bc" id="d_bc6" x="155.4" y="215.6" width="46.2" height="3.6" rx="0.8"/><rect class="bc" id="d_bc7" x="155.4" y="221.2" width="46.2" height="3.6" rx="0.8"/><rect class="bc" id="d_bc8" x="155.4" y="226.8" width="46.2" height="3.6" rx="0.8"/><rect class="bc" id="d_bc9" x="155.4" y="232.4" width="46.2" height="3.6" rx="0.8"/><rect class="bc" id="d_bc10" x="155.4" y="238.0" width="46.2" height="3.6" rx="0.8"/><rect class="bc" id="d_bc11" x="155.4" y="243.6" width="46.2" height="3.6" rx="0.8"/><rect class="bc" id="d_bc12" x="155.4" y="249.2" width="46.2" height="3.6" rx="0.8"/><rect class="bc" id="d_bc13" x="155.4" y="254.8" width="46.2" height="3.6" rx="0.8"/><rect class="bc" id="d_bc14" x="155.4" y="260.4" width="46.2" height="3.6" rx="0.8"/><rect class="bc" id="d_bc15" x="155.4" y="266.0" width="46.2" height="3.6" rx="0.8"/></g><g id="d_engWheels" class="engWheels"><ellipse cx="88" cy="60" rx="24" ry="9"/><ellipse cx="88" cy="171" rx="24" ry="9"/></g><g id="d_lEngGen" class="link"><path class="wire" d="M68 131 L66 142"/><circle class="pkt fwd" r="3"><animateMotion dur="0.6s" repeatCount="indefinite" path="M68 131 L66 142"/></circle></g><g id="d_lEngAxle" class="link"><path class="wire" d="M88 116 L104 116"/><circle class="pkt fwd" r="3"><animateMotion dur="0.6s" repeatCount="indefinite" path="M88 116 L104 116"/></circle></g><g id="d_lGenBat" class="link"><path class="wire" d="M76 158 L148 158 L158 148"/><circle class="pkt fwd" r="3"><animateMotion dur="0.8s" repeatCount="indefinite" path="M76 158 L148 158 L158 148"/></circle></g><g id="d_lBatFront" class="link"><path class="wire" d="M156 116 L124 116"/><circle class="pkt fwd" r="3"><animateMotion dur="0.8s" repeatCount="indefinite" path="M156 116 L124 116"/></circle><circle class="pkt bwd" r="3"><animateMotion dur="0.8s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear" path="M156 116 L124 116"/></circle></g><g id="d_lFrontWheels" class="link"><path class="wire" d="M110 108 L90 84 L90 72 M110 124 L90 148 L90 160"/></g><g id="d_lBatRear" class="link"><path class="wire" d="M237 118 L248 124"/><circle class="pkt fwd" r="3"><animateMotion dur="0.8s" repeatCount="indefinite" path="M237 118 L248 124"/></circle><circle class="pkt bwd" r="3"><animateMotion dur="0.8s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear" path="M237 118 L248 124"/></circle></g><g id="d_lRearWheels" class="link"><path class="wire" d="M254 112 L274 88 L274 72 M254 142 L274 152 L274 160"/></g></svg>
 <div class="ty" id="d_tFL" style="left:34%;top:77%">--<small>bar</small></div><div class="ty" id="d_tFR" style="left:34%;top:21%">--<small>bar</small></div>
+  <div id="d_hdg"><b id="d_hdgC">--</b><small id="d_hdgD"></small></div>
   <div class="ty" id="d_tRL" style="left:69%;top:77%">--<small>bar</small></div><div class="ty" id="d_tRR" style="left:69%;top:21%">--<small>bar</small></div></div></div>
  <div id="d_info" class="col">
   <div id="d_head"><div id="d_warn">

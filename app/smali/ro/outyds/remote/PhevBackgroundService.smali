@@ -72,12 +72,20 @@
 
     move-result-object v4
 
+    invoke-static {v4}, Lro/outyds/remote/SecStore;->dec(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
     .line 83
     const-string v3, "psk"
 
     const-string v5, ""
 
     invoke-interface {v2, v3, v5}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-static {v5}, Lro/outyds/remote/SecStore;->dec(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v5
 

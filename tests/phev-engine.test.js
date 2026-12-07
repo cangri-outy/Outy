@@ -127,3 +127,35 @@ test("engine: pings when idle, tolerates garbage input and never throws", () => 
   assert.doesNotThrow(() => eng.feed([0, 1, 2, 3, 255, 254, 253]));
   assert.doesNotThrow(() => eng.feed(new Array(10000).fill(0xaa)));   // oversized junk is capped
 });
+
+test("climate timer encoding matches the README examples and round-trips", () => {
+  // README: enabled timer 1 = 04 c0 02 (Sun, 12:00, 10 min), disabled = 04 c0 04, unused slot = 00 fe 07
+  assert.deepStrictEqual(E.encodeTimer({ on: true, hour: 12, minute: 0, durationMin: 10, days: ["Sun"] }), [0x04, 0xc0, 0x02]);
+  assert.deepStrictEqual(E.encodeTimer({ on: false, hour: 12, minute: 0, durationMin: 10, days: ["Sun"] }), [0x04, 0xc0, 0x04]);
+  assert.deepStrictEqual(E.encodeTimer({ empty: true }), [0x00, 0xfe, 0x07]);
+  const t = { on: true, hour: 7, minute: 30, durationMin: 20, days: ["Mon", "Tue", "Fri"] };
+  const b = E.encodeTimer(t), d = E.decodeTimer(b[0], b[1], b[2]);
+  assert.strictEqual(d.on, true); assert.strictEqual(d.hour, 7); assert.strictEqual(d.minute, 30);
+  assert.strictEqual(d.durationMin, 20); assert.deepStrictEqual(d.days, ["Mon", "Tue", "Fri"]);
+  assert.strictEqual(E.encodeTimer({ on: true, hour: 24, minute: 0, durationMin: 10, days: [] }), null);
+  assert.strictEqual(E.encodeTimer({ on: true, hour: 7, minute: 5, durationMin: 10, days: [] }), null);
+  assert.strictEqual(E.encodeTimer({ on: true, hour: 7, minute: 0, durationMin: 40, days: [] }), null);
+});
+
+test("setClimateTimers writes register 0x1a, keeps untouched slots, and needs a prior read", () => {
+  const sent = [];
+  const eng = new E.Engine({ send: () => {} });
+  eng.setRegister = (reg, data, cb) => { sent.push([reg, data]); cb && cb(null); };
+  let err = null; eng.setClimateTimers([null, null, null, null, null], e => { err = e; });
+  assert.ok(err);                                           // nothing read yet
+  const raw = [0x09, 0x04, 0xc0, 0x02, 0x1d, 0x7a, 0x04, 0x00, 0xfe, 0x07, 0x00, 0xfe, 0x07, 0x00, 0xfe, 0x07];
+  eng.state.timersRaw = raw;
+  eng.setClimateTimers([null, { on: false, hour: 7, minute: 50, durationMin: 20, days: ["Sun", "Mon", "Tue"] }, null, { empty: true }, null], e => { err = e; });
+  assert.strictEqual(err, null);
+  const [reg, data] = sent[0];
+  assert.strictEqual(reg, 0x1a); assert.strictEqual(data.length, 16);
+  assert.deepStrictEqual(data.slice(0, 3), [0x04, 0xc0, 0x02]);          // slot 1 untouched
+  assert.deepStrictEqual(data.slice(3, 6), [0x1d, 0x7a, 0x04]);          // slot 2 re-encoded: equals README timer 2
+  assert.deepStrictEqual(data.slice(9, 12), [0x00, 0xfe, 0x07]);         // slot 4 cleared
+  assert.strictEqual(data[15], 0x01);
+});

@@ -2186,6 +2186,164 @@
     goto :goto_0
 .end method
 
+.method public pruneLogs(I)I
+    .locals 12
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+
+    const/4 v0, 0x0
+
+    :try_start_0
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+
+    move-result-wide v1
+
+    int-to-long v3, p1
+
+    const-wide/32 v5, 0x5265c00
+
+    mul-long/2addr v3, v5
+
+    sub-long/2addr v1, v3
+
+    sget v3, Landroid/os/Build$VERSION;->SDK_INT:I
+
+    const/16 v4, 0x1d
+
+    if-lt v3, v4, :legacy
+
+    iget-object v3, p0, Lro/outyds/remote/PhevBridge;->act:Landroid/app/Activity;
+
+    invoke-virtual {v3}, Landroid/app/Activity;->getContentResolver()Landroid/content/ContentResolver;
+
+    move-result-object v3
+
+    const-string v4, "content://media/external/downloads"
+
+    invoke-static {v4}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+
+    move-result-object v4
+
+    const-wide/16 v5, 0x3e8
+
+    div-long v5, v1, v5
+
+    invoke-static {v5, v6}, Ljava/lang/String;->valueOf(J)Ljava/lang/String;
+
+    move-result-object v5
+
+    const/4 v6, 0x3
+
+    new-array v6, v6, [Ljava/lang/String;
+
+    const/4 v7, 0x0
+
+    const-string v8, "OutyDS-log-%"
+
+    aput-object v8, v6, v7
+
+    const/4 v7, 0x1
+
+    const-string v8, "OutyDS-capture-%"
+
+    aput-object v8, v6, v7
+
+    const/4 v7, 0x2
+
+    aput-object v5, v6, v7
+
+    const-string v5, "(_display_name LIKE ? OR _display_name LIKE ?) AND date_added < ?"
+
+    invoke-virtual {v3, v4, v5, v6}, Landroid/content/ContentResolver;->delete(Landroid/net/Uri;Ljava/lang/String;[Ljava/lang/String;)I
+
+    move-result v0
+
+    goto :done
+
+    :legacy
+    const-string v3, "storage"
+
+    invoke-virtual {p0, v3}, Lro/outyds/remote/PhevBridge;->hasPerm(Ljava/lang/String;)Z
+
+    move-result v3
+
+    if-eqz v3, :done
+
+    sget-object v3, Landroid/os/Environment;->DIRECTORY_DOWNLOADS:Ljava/lang/String;
+
+    invoke-static {v3}, Landroid/os/Environment;->getExternalStoragePublicDirectory(Ljava/lang/String;)Ljava/io/File;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, Ljava/io/File;->listFiles()[Ljava/io/File;
+
+    move-result-object v3
+
+    if-eqz v3, :done
+
+    array-length v4, v3
+
+    const/4 v5, 0x0
+
+    :loop
+    if-ge v5, v4, :done
+
+    aget-object v6, v3, v5
+
+    invoke-virtual {v6}, Ljava/io/File;->getName()Ljava/lang/String;
+
+    move-result-object v7
+
+    const-string v8, "OutyDS-log-"
+
+    invoke-virtual {v7, v8}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v8
+
+    if-nez v8, :chk
+
+    const-string v8, "OutyDS-capture-"
+
+    invoke-virtual {v7, v8}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+
+    move-result v8
+
+    if-eqz v8, :next
+
+    :chk
+    invoke-virtual {v6}, Ljava/io/File;->lastModified()J
+
+    move-result-wide v8
+
+    cmp-long v8, v8, v1
+
+    if-gez v8, :next
+
+    invoke-virtual {v6}, Ljava/io/File;->delete()Z
+
+    move-result v8
+
+    if-eqz v8, :next
+
+    add-int/lit8 v0, v0, 0x1
+
+    :next
+    add-int/lit8 v5, v5, 0x1
+
+    goto :loop
+
+    :done
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    return v0
+
+    :catch_0
+    move-exception v1
+
+    return v0
+.end method
+
 .method public logLine(Ljava/lang/String;)Z
     .locals 4
     .annotation runtime Landroid/webkit/JavascriptInterface;
@@ -2460,12 +2618,116 @@
     goto :goto_0
 .end method
 
+.method public setQueue(Ljava/lang/String;)V
+    .locals 3
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+
+    if-nez p1, :ok
+
+    const-string p1, ""
+
+    :ok
+    :try_start_0
+    iget-object v0, p0, Lro/outyds/remote/PhevBridge;->act:Landroid/app/Activity;
+
+    invoke-virtual {v0}, Landroid/app/Activity;->getApplicationContext()Landroid/content/Context;
+
+    move-result-object v0
+
+    const-string v1, "phev"
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    const-string v1, "queue"
+
+    invoke-interface {v0, v1, p1}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
+    :try_end_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
+
+    :catch_0
+    return-void
+.end method
+
+.method public loadNetCfg(Ljava/lang/String;)Ljava/lang/String;
+    .locals 3
+    .annotation runtime Landroid/webkit/JavascriptInterface;
+    .end annotation
+
+    const-string v0, "ssid"
+
+    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :ok
+
+    const-string v0, "psk"
+
+    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-nez v0, :ok
+
+    const-string v0, ""
+
+    return-object v0
+
+    :ok
+    iget-object v0, p0, Lro/outyds/remote/PhevBridge;->act:Landroid/app/Activity;
+
+    invoke-virtual {v0}, Landroid/app/Activity;->getApplicationContext()Landroid/content/Context;
+
+    move-result-object v0
+
+    const-string v1, "phev"
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v1, v2}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    const-string v1, ""
+
+    invoke-interface {v0, p1, v1}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-static {v0}, Lro/outyds/remote/SecStore;->dec(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method
+
 .method public saveNetConfig(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;)V
     .locals 3
     .annotation runtime Landroid/webkit/JavascriptInterface;
     .end annotation
 
     .prologue
+
+    invoke-static {p1}, Lro/outyds/remote/SecStore;->enc(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-static {p2}, Lro/outyds/remote/SecStore;->enc(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object p2
     .line 353
     iget-object v0, p0, Lro/outyds/remote/PhevBridge;->act:Landroid/app/Activity;
 

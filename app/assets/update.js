@@ -1,16 +1,16 @@
 /* OutyDS in-app updater: checks the latest GitHub release, asks the user, downloads the APK and starts the installer. */
 (function () {
   "use strict";
-  var VERSION = "1.97";                 // keep in sync with versionName (build script bumps it)
-  var DEFAULT_REPO = "cangri-outy/Outy";                // "owner/repo" – can also be set in Settings > Updates
-  var K_REPO = "outy.upd.repo", K_AUTO = "outy.upd.auto";
+  var VERSION = "1.98";                 // keep in sync with versionName (build script bumps it)
+  var DEFAULT_REPO = "cangri-outy/Outy";                // fixed "owner/repo"; not user-changeable
+  var K_AUTO = "outy.upd.auto";
   var T = {
     ro: { title: "Actualizări", cur: "Versiune instalată", none: "Setează repo-ul GitHub (owner/repo).", checking: "Se verifică…", latest: "Ai deja ultima versiune.", failed: "Verificarea a eșuat (fără internet sau repo greșit).", noapk: "Release-ul nu are fișier .apk.", newv: "Versiune nouă disponibilă", upd: "Actualizează", later: "Mai târziu", dl: "Se descarcă…", inst: "Se deschide instalarea…", perm: "Permite instalarea din această sursă, apoi apasă din nou „Actualizează”.", noinst: "Instalarea nu a pornit.", nosums: "Versiunea nu conține fișierul SHA256SUMS, deci descărcarea nu poate fi verificată. Instalarea nu a fost pornită.", bad: "Pachetul descărcat nu a trecut verificarea (alt pachet, versiune neschimbată, altă semnătură sau sumă SHA-256 diferită). Instalarea a fost oprită și fișierul șters.", dlfail: "Descărcarea a eșuat.", nonative: "Funcția cere versiunea nativă a aplicației." },
     en: { title: "Updates", cur: "Installed version", none: "Set the GitHub repo (owner/repo).", checking: "Checking…", latest: "You already have the latest version.", failed: "Check failed (offline or wrong repo).", noapk: "The release has no .apk file.", newv: "New version available", upd: "Update", later: "Later", dl: "Downloading…", inst: "Opening the installer…", perm: "Allow installing from this source, then tap “Update” again.", noinst: "The installer did not start.", nosums: "This release has no SHA256SUMS file, so the download cannot be verified. Installation was not started.", bad: "The downloaded package failed the check (different package, unchanged version, different signature or different SHA-256). Installation stopped and the file was deleted.", dlfail: "Download failed.", nonative: "This needs the native app version." }
   };
   function L() { try { return window.I18N && I18N.get() === "en" ? T.en : T.ro; } catch (e) { return T.ro; } }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { } return null; }
-  function repo() { return (ls(K_REPO) || DEFAULT_REPO || "").trim(); }
+  function repo() { return DEFAULT_REPO; }
   function nums(v) { return String(v).replace(/^[^0-9]*/, "").split(/[^0-9]+/).filter(Boolean).map(Number); }
   function newer(a, b) { var x = nums(a), y = nums(b); for (var i = 0; i < Math.max(x.length, y.length); i++) { var p = x[i] || 0, q = y[i] || 0; if (p !== q) return p > q; } return false; }
   function $(id) { return document.getElementById(id); }
@@ -92,9 +92,9 @@
 
   function init() {
     var cur = $("updCur"); if (cur) cur.textContent = VERSION;
-    var inp = $("updRepo"); if (inp) { inp.value = repo(); inp.addEventListener("change", function () { ls(K_REPO, inp.value.trim()); }); }
+    var inp = $("updRepo"); if (inp) { inp.value = repo(); inp.readOnly = true; }
     var au = $("updAuto"); if (au) { au.checked = ls(K_AUTO) !== "0"; au.addEventListener("change", function () { ls(K_AUTO, au.checked ? "1" : "0"); }); }
-    var b = $("updCheck"); if (b) b.addEventListener("click", function () { if (inp) ls(K_REPO, inp.value.trim()); check(true); });
+    var b = $("updCheck"); if (b) b.addEventListener("click", function () { check(true); });
     if (ls(K_AUTO) !== "0" && repo() && navigator.onLine !== false) setTimeout(function () { check(false); }, 4000);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();

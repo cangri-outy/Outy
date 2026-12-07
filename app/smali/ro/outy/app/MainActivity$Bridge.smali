@@ -855,6 +855,14 @@
 
     if-nez v4, :cond_bad
 
+    const-string v4, "ATMA"
+
+    invoke-virtual {v2, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v4
+
+    if-nez v4, :cond_ok
+
     const-string v4, "ATM"
 
     invoke-virtual {v2, v4}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z

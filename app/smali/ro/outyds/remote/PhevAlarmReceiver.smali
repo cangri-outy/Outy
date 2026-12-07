@@ -69,6 +69,8 @@
     invoke-interface {v2}, Landroid/content/SharedPreferences$Editor;->apply()V
 
     .line 16
+    invoke-static {p1}, Lro/outyds/remote/SchedQ;->rearm(Landroid/content/Context;)V
+
     sget-object v2, Lro/outyds/remote/PhevBridge;->instance:Lro/outyds/remote/PhevBridge;
 
     .line 17

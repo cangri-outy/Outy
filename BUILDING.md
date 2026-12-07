@@ -7,7 +7,7 @@ An **Apktool project** (`app/`): `AndroidManifest.xml`, `apktool.yml`, decompile
 
 ## Project facts
 - Package name: `ro.outyds.app`
-- Project version: **1.97**, versionCode 101 (`app/apktool.yml`). The current release is the one shown on the [Releases page](https://github.com/cangri-outy/Outy/releases); the tags `v.1.96` and `v.1.97` point at commits that contain the Apktool project of the corresponding APK (checked 2026-11-28), but the tag `v.1.95` does **not** contain the source of its APK (documented source-availability gap, see [SOURCE_STATUS.md](SOURCE_STATUS.md)). Release status is not otherwise repeated in this file so that it cannot become outdated.
+- Project version: **1.98**, versionCode 102 (`app/apktool.yml`). The current release is the one shown on the [Releases page](https://github.com/cangri-outy/Outy/releases); the tags `v.1.96` and `v.1.97` point at commits that contain the Apktool project of the corresponding APK (checked 2026-11-28), but the tag `v.1.95` does **not** contain the source of its APK (documented source-availability gap, see [SOURCE_STATUS.md](SOURCE_STATUS.md)). Release status is not otherwise repeated in this file so that it cannot become outdated.
 
 ## Requirements
 Java 11+ and `curl`. `build.sh` downloads and checks the tools:
@@ -23,7 +23,7 @@ The script stops if a checksum does not match. It also stops if the version in `
 ```
 KS=/path/outyds.jks KS_ALIAS=outyds KS_PASS=... ./build.sh
 ```
-Output: `dist/OutyDS_<version>.apk` (e.g. `dist/OutyDS_1.97.apk`). The script also writes **`dist/SHA256SUMS`** locally (`sha256sum` of the APK). It is generated on your machine and is not stored in the repository.
+Output: `dist/OutyDS_<version>.apk` (e.g. `dist/OutyDS_1.98.apk`). The script also writes **`dist/SHA256SUMS`** locally (`sha256sum` of the APK). It is generated on your machine and is not stored in the repository.
 
 ## In-app updates
 OutyDS checks `https://api.github.com/repos/<owner>/<repo>/releases/latest` (Settings > Updates; default repository `cangri-outy/Outy`).

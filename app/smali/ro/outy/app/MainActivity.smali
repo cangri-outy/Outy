@@ -484,6 +484,31 @@
     return-void
 .end method
 
+.method public onBackPressed()V
+    .locals 3
+
+    iget-object v0, p0, Lro/outy/app/MainActivity;->web:Landroid/webkit/WebView;
+
+    if-nez v0, :has_web
+
+    const/4 v0, 0x1
+
+    invoke-virtual {p0, v0}, Lro/outy/app/MainActivity;->moveTaskToBack(Z)Z
+
+    return-void
+
+    :has_web
+    new-instance v1, Lro/outy/app/BackCb;
+
+    invoke-direct {v1, p0}, Lro/outy/app/BackCb;-><init>(Lro/outy/app/MainActivity;)V
+
+    const-string v2, "(function(){try{return window.outyBack&&window.outyBack()?1:0}catch(e){return 0}})()"
+
+    invoke-virtual {v0, v2, v1}, Landroid/webkit/WebView;->evaluateJavascript(Ljava/lang/String;Landroid/webkit/ValueCallback;)V
+
+    return-void
+.end method
+
 .method private onLocationResult(Z)V
     .locals 2
 
@@ -1137,13 +1162,21 @@
 
     invoke-direct {p0, v0, v2}, Lro/outy/app/MainActivity;->status(Ljava/lang/String;Ljava/lang/String;)V
 
-    iget-object v0, p0, Lro/outy/app/MainActivity;->io:Ljava/util/concurrent/ExecutorService;
-
     new-instance v2, Lro/outy/app/WifiLink;
 
     invoke-direct {v2, p0, p1, p2, v1}, Lro/outy/app/WifiLink;-><init>(Lro/outy/app/MainActivity;Ljava/lang/String;II)V
 
-    invoke-interface {v0, v2}, Ljava/util/concurrent/ExecutorService;->execute(Ljava/lang/Runnable;)V
+    new-instance v0, Ljava/lang/Thread;
+
+    const-string v3, "wifi-link"
+
+    invoke-direct {v0, v2, v3}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;Ljava/lang/String;)V
+
+    const/4 v3, 0x1
+
+    invoke-virtual {v0, v3}, Ljava/lang/Thread;->setDaemon(Z)V
+
+    invoke-virtual {v0}, Ljava/lang/Thread;->start()V
 
     return-void
 .end method

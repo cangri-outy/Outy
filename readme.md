@@ -66,7 +66,7 @@ OutyDS is free and open-source software distributed under GNU GPL-3.0. Donations
 - **What the repository contains:** an [Apktool](https://apktool.org) project in `app/`: `AndroidManifest.xml`, `apktool.yml`, decompiled **Smali** files (`app/smali/`), the WebView application files (`app/assets/`) and Android resources (`app/res/`), plus `build.sh`. It does **not** contain an original Java/Kotlin source tree, and some JavaScript files are minified. Details: [SOURCE_STATUS.md](SOURCE_STATUS.md).
 - **GPL Corresponding Source:** whether this repository fully satisfies it is unresolved. See [SOURCE_STATUS.md](SOURCE_STATUS.md).
 - **Third-party components:** [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). **Build instructions:** [BUILDING.md](BUILDING.md).
-- Project version: **1.97** (`app/apktool.yml`). The current release is on the [Releases page](https://github.com/cangri-outy/Outy/releases). The tag `v.1.95` does not contain the source of its APK (see [SOURCE_STATUS.md](SOURCE_STATUS.md)).
+- Project version: **1.98** (`app/apktool.yml`). The current release is on the [Releases page](https://github.com/cangri-outy/Outy/releases). The tag `v.1.95` does not contain the source of its APK (see [SOURCE_STATUS.md](SOURCE_STATUS.md)).
 
 ## ❤️ Donations and support
 
