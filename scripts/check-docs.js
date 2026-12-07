@@ -160,7 +160,7 @@ for (const f of docs) {
 const rr = rd(".github/workflows/release-report.yml");
 if (/Verify release assets against the tagged source/.test(rr)) err("release-report.yml: step name implies source/binary equivalence that the step does not check");
 if (!/Verify release metadata, checksum and tagged repository checks/.test(rr)) err("release-report.yml: metadata step name changed or missing");
-if (!/Rebuild from the tagged source and compare the APK payload/.test(rr) || !/META-INF\//.test(rr)) err("release-report.yml: payload comparison step missing");
+if (!/Pre-tag comparison - rebuild from current main and compare the APK payload/.test(rr) || !/META-INF\//.test(rr)) err("release-report.yml: payload comparison step missing");
 
 // 20. CI artifacts: the artifact name must match what is uploaded (only dist/SHA256SUMS = checksum only, no APK)
 const ci = rd(".github/workflows/ci.yml");

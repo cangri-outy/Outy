@@ -29,6 +29,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ steps.tag.outputs.tag }}
+      - name: Check out current main for the pre-tag payload comparison
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-source
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -92,30 +97,36 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Rebuild from the tagged source and compare the APK payload with the published APK
+      - name: Pre-tag comparison - rebuild from current main and compare the APK payload with the published APK
         if: always()
         env:
           TAG: ${{ steps.tag.outputs.tag }}
         run: |
           set -u
           mkdir -p rel && cd rel
-          url=$(grep -o 'https://github\.com/iBotPeaches/Apktool/releases/download/[^" ]*\.jar' ../build.sh | head -1)
-          sha=$(sed -n 's/^APKTOOL_SHA256=//p' ../build.sh | head -1)
+          msha=$(git -C ../main-source rev-parse HEAD)
+          mver=$(sed -n 's/^  versionName: *//p' ../main-source/app/apktool.yml | tr -d "'\" ")
+          mvc=$(sed -n 's/^  versionCode: *//p' ../main-source/app/apktool.yml | tr -d "'\" ")
+          url=$(grep -o 'https://github\.com/iBotPeaches/Apktool/releases/download/[^" ]*\.jar' ../main-source/build.sh | head -1)
+          sha=$(sed -n 's/^APKTOOL_SHA256=//p' ../main-source/build.sh | head -1)
           ok=1
           {
             echo
-            echo "## Payload comparison: tagged source vs published APK"
+            echo "## Pre-tag payload comparison: current main vs published APK"
             echo
+            echo "**This is not a tagged-source verification.** It rebuilds the current \`main\` branch and compares it with the published APK, to show whether the tag could be moved to \`main\`. The tagged source is checked only by the section above."
+            echo
+            echo "- Tested commit of \`main\`: \`$msha\` (versionName \`$mver\`, versionCode \`$mvc\`)"
             apks=$(ls *.apk 2>/dev/null || true)
             if [ -z "$url" ] || [ -z "$sha" ] || [ -z "$apks" ] || [ "$(echo "$apks" | wc -l)" != 1 ]; then
-              echo "- Cannot compare: need exactly one published APK and a pinned Apktool URL and SHA-256 in build.sh at this tag: **NO**"
+              echo "- Cannot compare: need exactly one published APK and a pinned Apktool URL and SHA-256 in build.sh on main: **NO**"
               ok=0
             else
               curl -sSL -o apktool-cmp.jar "$url"
               if ! echo "$sha  apktool-cmp.jar" | sha256sum -c - >/dev/null 2>&1; then
-                echo "- Apktool download does not match the SHA-256 pinned in build.sh: **NO**"; ok=0
-              elif ! java -jar apktool-cmp.jar b -f -o rebuilt.apk ../app >/tmp/apktool.txt 2>&1; then
-                echo "- Apktool could not build the tagged source: **NO**"; tail -5 /tmp/apktool.txt; ok=0
+                echo "- Apktool download does not match the SHA-256 pinned in build.sh on main: **NO**"; ok=0
+              elif ! java -jar apktool-cmp.jar b -f -o rebuilt.apk ../main-source/app >/tmp/apktool.txt 2>&1; then
+                echo "- Apktool could not build the source of main: **NO**"; tail -5 /tmp/apktool.txt; ok=0
               else
                 python3 - "$apks" <<'PY' || ok=0
           import hashlib, sys, zipfile
@@ -126,7 +137,8 @@ jobs:
           only_built = sorted(set(built) - set(pub)); only_pub = sorted(set(pub) - set(built))
           changed = sorted(k for k in built if k in pub and built[k] != pub[k])
           print("- Compared: %d entries in the rebuilt APK, %d in the published APK (entries under `META-INF/` are excluded)" % (len(built), len(pub)))
-          for label, names in (("only in the rebuilt APK", only_built), ("only in the published APK", only_pub), ("different content", changed)):
+          print("- Identical entries: %d" % sum(1 for k in built if k in pub and built[k] == pub[k]))
+          for label, names in (("only in the rebuilt APK", only_built), ("only in the published APK", only_pub), ("differing content", changed)):
               print("- %s: %s" % (label, ", ".join("`%s`" % n for n in names) if names else "none"))
           good = not (only_built or only_pub or changed)
           print("- Result: " + ("every compared entry has identical content" if good else "**DIFFERENCES FOUND**"))
@@ -135,8 +147,8 @@ jobs:
               fi
             fi
             echo
-            echo "Scope: the content of every ZIP entry except \`META-INF/\` (signature files) is compared with an APK that the Apktool version pinned in \`build.sh\` builds from the files at this tag. ZIP metadata (timestamps, compression, alignment) and the signature are not compared. A match shows that the published APK's payload equals what that Apktool build produces from the tagged files in this run; it says nothing about GPL compliance, and the published APK is not changed by this check."
-            [ "$ok" = 1 ] || echo "**Payload comparison: failed or not possible**"
+            echo "Scope: the content of every ZIP entry except \`META-INF/\` (signature files) is compared with an APK that the Apktool version pinned in \`build.sh\` on \`main\` builds from the files of \`main\` at the commit above. ZIP metadata (timestamps, compression, alignment) and the signature are not compared. A match shows that the published APK's payload equals what that Apktool build produces from \`main\` in this run; it does not verify the tagged source, and a tag is not moved by this workflow. All entries must match before moving the tag is recommended. It says nothing about GPL compliance, and the published APK is not changed by this check."
+            [ "$ok" = 1 ] || echo "**Pre-tag payload comparison against main: failed or not possible**"
             echo "$ok" > /tmp/ok-cmp
           } | tee -a "$GITHUB_STEP_SUMMARY" report.md
           [ "$(cat /tmp/ok-cmp)" = 1 ]
